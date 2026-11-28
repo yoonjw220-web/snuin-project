@@ -1361,7 +1361,7 @@
         "아산화질소(N₂O) 차감: " + (CONST.n2o_decided ? Math.round(CONST.n2o_deduction * 100) + "%" : "아직 정하지 않음 (지금은 0%)"),
         (CONST.buffer_share_pct || 20) + "%는 안전장치로 남기고 팔지 않음 (자체 설정한 보수적 가정)",
         "남은 양 × 크레딧 가격 × 농가 몫 " + (CONST.farmer_share_pct || 65) + "%",
-        "그래서 1ha에 한 해 약 " + (CONST.net_t_per_ha || 1.8) + "톤입니다."
+        "1ha에 한 해 약 " + (CONST.net_t_per_ha || 1.8) + "톤입니다."
       ].forEach(function (t) { chain.appendChild(el("li", null, t)); });
     }
   };

@@ -356,7 +356,7 @@ def build_assumptions(result, size_entered, unit):
             fmt_num(round(result["hectares"] / HECTARES_PER_UNIT["pyeong"])),
         ),
         "1ha에서 1년(1작)에 볏짚이 약 {}톤 나온다고 봤습니다. "
-        "그래서 약 {}톤입니다.".format(
+        "약 {}톤입니다.".format(
             fmt_num(STRAW_YIELD_T_PER_HA), result["straw_total_t"]
         ),
         "볏짚의 {}%가 숯(바이오차)이 된다고 봤습니다.".format(
