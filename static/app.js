@@ -19,102 +19,101 @@
 (function () {
   "use strict";
 
-  var STORE_KEY = "carbonbridge.v1";
+  var STORE_KEY = "carbonbridge.kr.v1";
+  var PREFS_KEY = "carbonbridge.prefs";
   var DEMO = window.SB_DEMO || {};
   var TRAINING = window.SB_TRAINING || [];
   var CONST = window.SB_CONST || {};
+  var UNIT_LABEL = CONST.unit_label || { pyeong: "평", majigi: "마지기", ha: "ha" };
 
   /* ----------------------------------------------------------------------
      The eight dashboard stages.
      Every screen maps onto one of these. The farmer sees these, not the
-     eighteen screens underneath.
+     screens underneath.
      ---------------------------------------------------------------------- */
   var STAGES = [
-    { key: "farm",         label: "Field registered" },
-    { key: "eligibility",  label: "Eligibility" },
-    { key: "training",     label: "Training done" },
-    { key: "producing",    label: "Making biochar" },
-    { key: "evidence",     label: "Evidence review" },
-    { key: "verification", label: "Verification" },
-    { key: "issued",       label: "Credits issued" },
-    { key: "paid",         label: "Payment" }
+    { key: "farm",         label: "논 등록" },
+    { key: "eligibility",  label: "참여 확인" },
+    { key: "training",     label: "안내 읽기" },
+    { key: "producing",    label: "숯 만들기" },
+    { key: "evidence",     label: "기록 점검" },
+    { key: "verification", label: "검증" },
+    { key: "issued",       label: "크레딧 발행" },
+    { key: "paid",         label: "입금" }
   ];
 
   var VERIFY_STEPS = [
-    { key: "collected", label: "Evidence collected",
-      note: "Your batches passed our quality check." },
-    { key: "prepared",  label: "Verification package prepared",
-      note: "Photos, weights, locations and field records assembled." },
-    { key: "submitted", label: "Submitted to independent verifier",
-      note: "Sent to " + (DEMO.verifier || "the verifier") + "." },
-    { key: "review",    label: "Under review",
-      note: "Usually takes four to six weeks." },
-    { key: "moreinfo",  label: "Additional information requested",
-      note: "The verifier has asked for one more photo." },
-    { key: "complete",  label: "Verification completed",
-      note: "The verifier has finished its assessment." }
+    { key: "collected", label: "자료 모음",
+      note: "작업 기록이 사전 점검을 통과했습니다." },
+    { key: "prepared",  label: "검증 서류 준비",
+      note: "사진, 무게, 위치, 논 기록을 한데 묶었습니다." },
+    { key: "submitted", label: "독립 검증기관에 제출",
+      note: (DEMO.verifier || "검증기관") + "에 보냈습니다." },
+    { key: "review",    label: "검토 중",
+      note: "보통 4~6주 걸립니다." },
+    { key: "moreinfo",  label: "추가 자료 요청",
+      note: "검증기관이 사진 한 장을 더 요청했습니다." },
+    { key: "complete",  label: "검증 완료",
+      note: "검증기관이 검토를 마쳤습니다." }
   ];
 
   var SALE_STEPS = [
-    { key: "issued",   label: "Credits issued", note: "Recorded in the registry." },
-    { key: "listed",   label: "Listed for corporate buyers", note: "Offered to companies buying carbon removal." },
-    { key: "matched",  label: "Buyer secured", note: "" },
-    { key: "sold",     label: "Sale completed", note: "" },
-    { key: "paying",   label: "Payment processing", note: "" }
+    { key: "issued",   label: "크레딧 발행", note: "등록부에 기록됐습니다." },
+    { key: "listed",   label: "기업에 판매 등록", note: "탄소제거 크레딧을 사려는 기업에 내놓았습니다." },
+    { key: "matched",  label: "살 기업을 찾음", note: "" },
+    { key: "sold",     label: "판매 완료", note: "" },
+    { key: "paying",   label: "입금 준비 중", note: "" }
   ];
 
-  var CREDIT_CHAIN = ["Issued", "Listed", "Buyer matched", "Sold", "Retired"];
+  var CREDIT_CHAIN = ["발행", "판매 등록", "기업 연결", "판매", "사용 처리"];
 
   var ELIGIBILITY_QUESTIONS = [
     {
-      id: "prior_biochar",
-      text: "Have you made biochar from straw on this field before?",
-      why: "If you already did it without being paid, it may not count as a new activity.",
-      options: [{ v: "no", l: "No" }, { v: "yes", l: "Yes" }]
-    },
-    {
-      id: "legally_required",
-      text: "Does the law already require you to turn your straw into biochar?",
-      why: "A local burning ban is normal. What matters is whether biochar itself is required.",
-      options: [{ v: "no", l: "No" }, { v: "yes", l: "Yes" }, { v: "unsure", l: "Not sure" }]
+      id: "straw_practice",
+      text: "작년에 볏짚을 어떻게 하셨나요?",
+      why: "이 사업이 없었을 때와 비교하는 기준이 됩니다.",
+      options: [
+        { v: "burned", l: "태웠음" },
+        { v: "left", l: "논에 그냥 뒀음" },
+        { v: "incorporated", l: "갈아엎었음" },
+        { v: "fodder", l: "소 먹이(조사료)로 팔았음" }
+      ]
     },
     {
       id: "other_project",
-      text: "Is this field already in another carbon project?",
-      why: "The same field cannot be counted twice.",
-      options: [{ v: "no", l: "No" }, { v: "yes", l: "Yes" }]
+      text: "이 논이 다른 탄소 사업에 이미 들어가 있나요?",
+      why: "같은 논을 두 번 셀 수는 없습니다.",
+      options: [{ v: "no", l: "아니요" }, { v: "yes", l: "예" }, { v: "unsure", l: "모르겠음" }]
     },
     {
-      id: "straw_practice",
-      text: "What did you do with your straw last season?",
-      why: "This sets the baseline your results are measured against.",
-      options: [
-        { v: "burned", l: "Burned it" },
-        { v: "incorporated", l: "Ploughed it in" },
-        { v: "sold", l: "Sold or removed it" }
-      ]
+      id: "prior_biochar",
+      text: "전에 이 논 볏짚으로 숯을 만든 적이 있나요?",
+      why: "돈을 받지 않고도 이미 하던 일이면 새 활동으로 인정되지 않을 수 있습니다.",
+      options: [{ v: "no", l: "아니요" }, { v: "yes", l: "예" }]
+    },
+    {
+      id: "legally_required",
+      text: "법이나 군 규정으로 볏짚을 숯으로 만들어야 하나요?",
+      why: "태우지 말라는 규정은 흔합니다. 숯으로 만드는 것 자체가 의무인지가 중요합니다.",
+      options: [{ v: "no", l: "아니요" }, { v: "yes", l: "예" }, { v: "unsure", l: "모르겠음" }]
     },
     {
       id: "ownership",
-      text: "Do you own this land or rent it?",
-      why: "Whoever owns the land has a say in the carbon income.",
-      options: [{ v: "owner", l: "I own it" }, { v: "tenant", l: "I rent it" }]
+      text: "본인 땅인가요, 빌린 땅인가요?",
+      why: "땅 주인도 탄소 수익에 대해 말할 권리가 있습니다.",
+      options: [{ v: "owner", l: "내 땅" }, { v: "tenant", l: "빌린 땅" }]
     },
     {
       id: "has_rights",
-      text: "Do you have permission to enter this field into the project?",
-      why: "Tenants need the landowner's written consent.",
-      options: [{ v: "yes", l: "Yes" }, { v: "no", l: "Not yet" }]
+      text: "이 논을 사업에 넣어도 된다는 허락이 있나요?",
+      why: "빌린 땅이면 땅 주인의 서면 동의가 필요합니다. 내 땅이면 '예'를 누르세요.",
+      options: [{ v: "yes", l: "예" }, { v: "no", l: "아직 없음" }]
     },
     {
-      id: "kiln_access",
-      text: "Do you have a way to make biochar?",
-      why: "If not, CarbonBridge provides one. This does not stop you joining.",
-      options: [
-        { v: "own", l: "I have a kiln" },
-        { v: "shared", l: "I can share one" },
-        { v: "none", l: "I have none" }
-      ]
+      id: "truck_access",
+      text: "볏짚 수거 차량이 논 가까이 들어올 수 있나요?",
+      why: "어려워도 참여할 수 있습니다. 모아 둘 자리를 함께 정합니다.",
+      options: [{ v: "yes", l: "예" }, { v: "no", l: "어려움" }, { v: "unsure", l: "모르겠음" }]
     }
   ];
 
@@ -142,6 +141,8 @@
     season: null,
     advance: null,
     seasonNumber: 1,
+    history: [],
+    visits: [],
     updates: []
   };
 
@@ -198,16 +199,26 @@
     return node;
   }
 
-  var vnd = new Intl.NumberFormat("vi-VN");
+  var krw = new Intl.NumberFormat("ko-KR");
 
-  function dong(n) {
-    if (n === null || n === undefined || isNaN(n)) return "0\u00A0\u20AB";
-    return vnd.format(Math.round(n / 1000) * 1000) + "\u00A0\u20AB";
+  function won(n) {
+    if (n === null || n === undefined || isNaN(n)) return "0\uC6D0";
+    return krw.format(Math.round(n / 100) * 100) + "\uC6D0";
   }
 
+  function wonRange(lo, hi) {
+    return krw.format(Math.round(lo / 100) * 100) + "~" + won(hi);
+  }
+
+  function tonnes(t) {
+    return (Math.round(t * 100) / 100).toLocaleString("ko-KR") + "\uD1A4";
+  }
+
+  function unitLabel(u) { return UNIT_LABEL[u] || u || ""; }
+
   function nowLabel() {
-    return new Date().toLocaleDateString("en-US", {
-      day: "numeric", month: "short"
+    return new Date().toLocaleDateString("ko-KR", {
+      month: "long", day: "numeric"
     });
   }
 
@@ -238,7 +249,7 @@
     if (!button) return;
     if (on) {
       button.dataset.label = button.textContent;
-      button.textContent = labelWhenBusy || "Working\u2026";
+      button.textContent = labelWhenBusy || "처리 중\u2026";
       button.disabled = true;
     } else {
       if (button.dataset.label) button.textContent = button.dataset.label;
@@ -258,17 +269,17 @@
     })
       .then(function (res) {
         return res.json().catch(function () {
-          throw new Error("The server sent something we could not read.");
+          throw new Error("서버 응답을 읽지 못했습니다.");
         }).then(function (data) {
           if (!res.ok || data.ok === false) {
-            throw new Error(data.error || "Something went wrong. Please try again.");
+            throw new Error(data.error || "문제가 생겼습니다. 다시 해 주세요.");
           }
           return data;
         });
       })
       .catch(function (err) {
         if (err instanceof TypeError) {
-          throw new Error("Could not reach the server. Check your connection.");
+          throw new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.");
         }
         throw err;
       });
@@ -281,17 +292,17 @@
     return fetch("/api/upload-evidence", { method: "POST", body: form })
       .then(function (res) {
         return res.json().catch(function () {
-          throw new Error("Upload failed. Please try again.");
+          throw new Error("사진을 올리지 못했습니다. 다시 해 주세요.");
         }).then(function (data) {
           if (!res.ok || data.ok === false) {
-            throw new Error(data.error || "Upload failed. Please try again.");
+            throw new Error(data.error || "사진을 올리지 못했습니다. 다시 해 주세요.");
           }
           return data;
         });
       })
       .catch(function (err) {
         if (err instanceof TypeError) {
-          throw new Error("Could not reach the server. Check your connection.");
+          throw new Error("서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.");
         }
         throw err;
       });
@@ -307,23 +318,24 @@
 
   var ROUTES = {
     "landing": { title: "CarbonBridge", open: true },
-    "estimator": { title: "Estimate", open: true },
-    "estimate-result": { title: "Your estimate", open: true, needs: function () { return state.estimate; } },
-    "signup": { title: "Sign up", open: true },
-    "consent": { title: "Your data", needs: function () { return state.onboarded; } },
-    "farm": { title: "Register field", needs: function () { return state.consented; } },
-    "eligibility": { title: "Checks", needs: function () { return state.farm; } },
-    "eligibility-result": { title: "Checks", needs: function () { return state.eligibility; } },
-    "dashboard": { title: "Home", needs: function () { return state.farm; } },
-    "training": { title: "Training", needs: function () { return state.farm; } },
-    "evidence": { title: "New batch", needs: function () { return state.trainingDone; } },
-    "quality": { title: "Quality check", needs: function () { return state.draft && state.draft.result; } },
-    "verification": { title: "Verification", needs: function () { return state.stage >= 5; } },
-    "more-evidence": { title: "More evidence", needs: function () { return state.stage >= 5; } },
-    "issued": { title: "Credits issued", needs: function () { return state.stage >= 6 && state.season; } },
-    "sale": { title: "Sale", needs: function () { return state.stage >= 6 && state.season; } },
-    "payment": { title: "Payment", needs: function () { return state.stage >= 7 && state.season; } },
-    "terms": { title: "Fees and terms", open: true }
+    "estimator": { title: "예상 금액", open: true },
+    "estimate-result": { title: "예상 결과", open: true, needs: function () { return state.estimate; } },
+    "signup": { title: "참여 신청", open: true },
+    "consent": { title: "정보 동의", needs: function () { return state.onboarded; } },
+    "farm": { title: "논 등록", needs: function () { return state.consented; } },
+    "eligibility": { title: "참여 확인", needs: function () { return state.farm; } },
+    "eligibility-result": { title: "참여 확인", needs: function () { return state.eligibility; } },
+    "dashboard": { title: "처음 화면", needs: function () { return state.farm; } },
+    "calendar": { title: "방문 달력", needs: function () { return state.farm; } },
+    "training": { title: "알아 두실 것", needs: function () { return state.farm; } },
+    "evidence": { title: "작업 기록", needs: function () { return state.trainingDone; } },
+    "quality": { title: "기록 점검", needs: function () { return state.draft && state.draft.result; } },
+    "verification": { title: "검증", needs: function () { return state.stage >= 5; } },
+    "more-evidence": { title: "추가 자료", needs: function () { return state.stage >= 5; } },
+    "issued": { title: "크레딧 발행", needs: function () { return state.stage >= 6 && state.season; } },
+    "sale": { title: "판매", needs: function () { return state.stage >= 6 && state.season; } },
+    "payment": { title: "입금", needs: function () { return state.stage >= 7 && state.season; } },
+    "terms": { title: "비용과 약관", open: true }
   };
 
   var currentScreen = null;
@@ -349,7 +361,7 @@
     }
     if (def.needs && !def.needs()) {
       var fb = fallbackScreen();
-      toast("Finish the earlier steps first.");
+      toast("앞 단계를 먼저 마쳐 주세요.");
       go(fb, true);
       return;
     }
@@ -371,6 +383,8 @@
     renderOnboardingProgress(name);
 
     if (RENDER[name]) RENDER[name]();
+    if (speechSupported()) window.speechSynthesis.cancel();
+    if (prefs.speak && name !== "training") setTimeout(speakScreen, 250);
 
     window.scrollTo(0, 0);
     var heading = $('.screen[data-screen="' + name + '"] h1');
@@ -394,53 +408,53 @@
 
   function nextAction() {
     if (!state.farm) {
-      return { title: "Register your field", body: "We need to know where your field is before anything else.", time: "About 3 minutes", cta: "Register field", go: "farm" };
+      return { title: "논을 등록해 주세요", body: "먼저 논이 어디에 있는지 알려 주셔야 합니다.", time: "3분쯤 걸립니다", cta: "논 등록하기", go: "farm" };
     }
     if (!state.eligibility) {
-      return { title: "Answer a few checks", body: "Seven quick questions about your field and your straw.", time: "About 2 minutes", cta: "Start checks", go: "eligibility" };
+      return { title: "몇 가지 여쭤볼게요", body: "논과 볏짚에 대한 짧은 질문 일곱 개입니다.", time: "2분쯤 걸립니다", cta: "질문에 답하기", go: "eligibility" };
     }
     if (state.eligibility.status === "blocked") {
-      return { title: "Your field cannot join yet", body: "Something in your answers stops this field from being submitted.", time: "", cta: "See what to fix", go: "eligibility-result" };
+      return { title: "아직 신청할 수 없습니다", body: "답하신 내용 중에 신청을 막는 것이 있습니다.", time: "", cta: "무엇을 고칠지 보기", go: "eligibility-result" };
     }
     if (!state.trainingDone) {
-      return { title: "Learn how to make biochar", body: "Eight short cards. Read them before your first batch.", time: "About 5 minutes", cta: "Start training", go: "training" };
+      return { title: "알아 두실 것 읽기", body: "짧은 안내 여덟 장입니다. 첫 작업 전에 한 번만 보세요.", time: "5분쯤 걸립니다", cta: "안내 보기", go: "training" };
     }
     if (state.stage < 5) {
       if (state.batches.length === 0) {
-        return { title: "Record your first batch", body: "After you run the kiln, take three photos and note the weights.", time: "About 4 minutes", cta: "Record a batch", go: "evidence" };
+        return { title: "첫 작업을 기록해 주세요", body: "숯을 만든 뒤 사진 세 장을 찍고 무게를 적습니다. 담당자가 대신 해 드려도 됩니다.", time: "4분쯤 걸립니다", cta: "작업 기록하기", go: "evidence" };
       }
       return {
-        title: "Record another batch, or submit",
-        body: "You have " + state.batches.length + " batch" + (state.batches.length === 1 ? "" : "es") + " ready. Add more, or send them for verification.",
-        time: "About 4 minutes",
-        cta: "Record a batch",
+        title: "더 기록하거나, 검증 신청하기",
+        body: "작업 기록 " + state.batches.length + "건이 준비됐습니다. 더 기록하시거나 검증을 신청하세요.",
+        time: "4분쯤 걸립니다",
+        cta: "작업 더 기록하기",
         go: "evidence",
-        alt: { cta: "Submit for verification", act: "submit" }
+        alt: { cta: "검증 신청하기", act: "submit" }
       };
     }
     if (state.stage === 5) {
       var step = VERIFY_STEPS[state.verifyStep];
       if (step && step.key === "moreinfo" && !state.moreInfoDone) {
-        return { title: "The verifier needs one photo", body: "They want to see the biochar spread on your field. Please reply within seven days.", time: "About 2 minutes", cta: "Upload the photo", go: "more-evidence" };
+        return { title: "검증기관이 사진 한 장을 요청했어요", body: "숯을 뿌린 논 사진이 필요합니다. 7일 안에 보내 주세요.", time: "2분쯤 걸립니다", cta: "사진 보내기", go: "more-evidence" };
       }
-      return { title: "Verification in progress", body: "Nothing needed from you right now. We will tell you if that changes.", time: "", cta: "See progress", go: "verification" };
+      return { title: "검증이 진행 중입니다", body: "지금은 하실 일이 없습니다. 필요한 일이 생기면 알려 드립니다.", time: "", cta: "진행 상황 보기", go: "verification" };
     }
     if (state.stage === 6) {
-      return { title: "Your credits are issued", body: "See how many were issued and what happens to them next.", time: "", cta: "See my credits", go: "issued" };
+      return { title: "크레딧이 발행됐습니다", body: "몇 톤이 발행됐고 앞으로 어떻게 되는지 보세요.", time: "", cta: "내 크레딧 보기", go: "issued" };
     }
-    return { title: "You have been paid", body: "This season is complete. See the details, or join the next season.", time: "", cta: "See payment", go: "payment" };
+    return { title: "입금이 끝났습니다", body: "올해 일이 모두 끝났습니다. 내역을 보시거나 내년에도 참여하세요.", time: "", cta: "입금 내역 보기", go: "payment" };
   }
 
   function stageNote() {
     switch (state.stage) {
-      case 0: return "Just getting started.";
-      case 1: return "Your field is registered.";
-      case 2: return "Checks complete.";
-      case 3: return "Ready to make biochar.";
-      case 4: return "Recording batches this season.";
-      case 5: return "With the independent verifier.";
-      case 6: return "Credits issued to the registry.";
-      default: return "Season complete.";
+      case 0: return "이제 막 시작했습니다.";
+      case 1: return "논 등록을 마쳤습니다.";
+      case 2: return "참여 확인을 마쳤습니다.";
+      case 3: return "숯 만들 준비가 됐습니다.";
+      case 4: return "올해 작업을 기록하고 있습니다.";
+      case 5: return "독립 검증기관이 보고 있습니다.";
+      case 6: return "크레딧이 등록부에 발행됐습니다.";
+      default: return "올해 일이 끝났습니다.";
     }
   }
 
@@ -453,21 +467,23 @@
   /* --- estimator -------------------------------------------------------- */
 
   var PRACTICES = [
-    { v: "burned", l: "I burn it in the field" },
-    { v: "incorporated", l: "I plough it back in" },
-    { v: "sold", l: "I sell it or take it away" },
-    { v: "unsure", l: "I am not sure" }
+    { v: "burned", l: "논에서 태움" },
+    { v: "left", l: "논에 그냥 둠" },
+    { v: "incorporated", l: "갈아엎어 흙에 섞음" },
+    { v: "fodder", l: "소 먹이(조사료)로 팖" },
+    { v: "unsure", l: "잘 모르겠음" }
   ];
 
   var estPractice = null;
-  var estSeasons = 2;
-  var estUnit = "ha";
-  var farmUnit = "ha";
+  var estUnit = "pyeong";
+  var farmUnit = "pyeong";
+
+  var UNIT_PLACEHOLDER = { pyeong: "2600", majigi: "13", ha: "0.87" };
 
   function setEstimatorUnit(unit) {
     estUnit = unit;
-    $("#est-unit-label").textContent = unit === "cong" ? "công" : "ha";
-    $("#est-unit-note").hidden = unit !== "cong";
+    $("#est-unit-label").textContent = unitLabel(unit);
+    $("#est-size").placeholder = UNIT_PLACEHOLDER[unit] || "";
     $$("#form-estimate [data-unit]").forEach(function (button) {
       button.setAttribute("aria-pressed", button.dataset.unit === unit ? "true" : "false");
     });
@@ -499,24 +515,20 @@
     if (state.estimateInput) {
       $("#est-size").value = state.estimateInput.farm_size;
       estPractice = state.estimateInput.straw_practice;
-      estSeasons = state.estimateInput.seasons;
-      setEstimatorUnit(state.estimateInput.unit || "ha");
+      setEstimatorUnit(state.estimateInput.unit || "pyeong");
       $$(".choice", box).forEach(function (c) {
         var on = c.dataset.value === estPractice;
         c.classList.toggle("is-on", on);
         c.setAttribute("aria-checked", on ? "true" : "false");
       });
-      $$("#est-seasons .seg").forEach(function (s) {
-        var on = Number(s.dataset.value) === estSeasons;
-        s.classList.toggle("is-on", on);
-        s.setAttribute("aria-checked", on ? "true" : "false");
-      });
     }
   };
 
   RENDER.farm = function () {
-    farmUnit = (state.estimate && state.estimate.unit) || farmUnit || "ha";
-    $("#fm-unit-label").textContent = farmUnit === "cong" ? "công" : "ha";
+    farmUnit = (state.estimate && state.estimate.unit) || farmUnit || "pyeong";
+    $("#fm-unit-label").textContent = unitLabel(farmUnit);
+    var sizeInput = $("#fm-size");
+    if (state.estimate && !sizeInput.value) sizeInput.value = state.estimate.size_entered;
   };
 
   RENDER["estimate-result"] = function () {
@@ -525,16 +537,17 @@
 
     $("#er-stage").textContent = e.stage;
     $("#er-stage-note").textContent = e.stage_note;
-    $("#er-income").textContent = vnd.format(e.income_low) + "\u2013" + dong(e.income_high);
+    $("#er-income").textContent = e.income_high > 0 ? wonRange(e.income_low, e.income_high) : "0원";
     $("#er-disclaimer").textContent = e.disclaimer;
-    $("#er-tonnes").textContent = e.tonnes_low + "\u2013" + e.tonnes_high + " t";
+    $("#er-tonnes").textContent = e.tonnes_low + "~" + e.tonnes_high + "톤";
     $("#er-confidence").textContent = e.confidence;
     renderAllocation($("#er-split"));
+    renderScenarios($("#er-scenarios"), e.scenarios || []);
     $("#er-practice-note").textContent = e.practice_note;
     renderEstimateChain(e);
 
     var minBox = $("#er-minimum-box");
-    if (e.meets_minimum) {
+    if (!e.minimum_note) {
       minBox.hidden = true;
     } else {
       minBox.hidden = false;
@@ -552,20 +565,34 @@
     });
   };
 
+  function renderScenarios(container, scenarios) {
+    container.innerHTML = "";
+    scenarios.forEach(function (sc) {
+      var li = el("li", sc.is_base ? "is-farmer" : "");
+      var main = el("div", "allocation-main");
+      main.appendChild(el("strong", "allocation-label",
+        "1톤에 " + won(sc.price) + (sc.is_base ? " (이 화면 기준)" : "")));
+      main.appendChild(el("span", "allocation-detail", sc.label + " · 회사 몫 " + won(sc.company)));
+      li.appendChild(main);
+      li.appendChild(el("strong", "allocation-value allocation-money", won(sc.farmer)));
+      container.appendChild(li);
+    });
+  }
+
   function renderEstimateChain(estimate) {
     var chain = $("#er-chain");
     chain.innerHTML = "";
     var items = [
-      { value: estimate.straw_collected_t + " t", label: "Straw collected" },
-      { value: estimate.biochar_mass_t + " t", label: "Biochar made" },
-      { value: estimate.tonnes_low + "\u2013" + estimate.tonnes_high + " t", label: "CO\u2082 locked in" }
+      { value: estimate.straw_eligible_t + "톤", label: "볏짚" },
+      { value: estimate.biochar_mass_t + "톤", label: "숯(바이오차)" },
+      { value: estimate.tonnes_point + "톤", label: "인정 예상 탄소" }
     ];
     items.forEach(function (item, index) {
       var card = el("div");
       card.appendChild(el("b", null, item.value));
       card.appendChild(el("span", null, item.label));
       chain.appendChild(card);
-      if (index < items.length - 1) chain.appendChild(el("em", null, "\u2192"));
+      if (index < items.length - 1) chain.appendChild(el("em", null, "→"));
     });
   }
 
@@ -638,12 +665,12 @@
     $("#elig-title").textContent = r.headline;
     $("#elig-disclaimer").textContent = r.disclaimer;
 
-    renderNoteBlock($("#elig-blocking"), r.blocking, "What stops this field", "callout-bad", "issue-list");
-    renderNoteBlock($("#elig-flags"), r.flags, "What the verifier will ask about", "callout-warn", "warn-list");
-    renderNoteBlock($("#elig-notes"), r.notes, "Worth knowing", "", "tick-list");
+    renderNoteBlock($("#elig-blocking"), r.blocking, "신청을 막는 것", "callout-bad", "issue-list");
+    renderNoteBlock($("#elig-flags"), r.flags, "검증기관이 물어볼 것", "callout-warn", "warn-list");
+    renderNoteBlock($("#elig-notes"), r.notes, "알아 두세요", "", "tick-list");
 
     var btn = $("#btn-elig-continue");
-    btn.textContent = r.status === "blocked" ? "Back to home" : "Continue to training";
+    btn.textContent = r.status === "blocked" ? "처음 화면으로" : "안내 보러 가기";
     btn.disabled = false;
   };
 
@@ -662,7 +689,8 @@
 
   RENDER.dashboard = function () {
     $("#dash-greeting").textContent =
-      state.name ? "Hello, " + state.name.split(" ")[0] : "Hello";
+      state.name ? state.name + "님, 안녕하세요" : "안녕하세요";
+    $("#dash-season-label").textContent = seasonYear(state.seasonNumber) + "년 농사";
 
     var prog = $("#dash-progress");
     prog.innerHTML = "";
@@ -692,13 +720,13 @@
       marker.innerHTML = stageSymbol(s.key, i < state.stage);
       li.appendChild(marker);
       li.appendChild(el("span", "p-label", s.label));
-      if (i < state.stage) li.setAttribute("aria-label", s.label + ", done");
+      if (i < state.stage) li.setAttribute("aria-label", s.label + ", 끝남");
       if (i === state.stage) li.setAttribute("aria-current", "step");
       prog.appendChild(li);
     });
-    $("#dash-progress-count").textContent = "Step " + (state.stage + 1) + " of " + STAGES.length;
+    $("#dash-progress-count").textContent = STAGES.length + "단계 중 " + (state.stage + 1) + "단계";
     $("#dash-progress-step").textContent =
-      "Step " + (state.stage + 1) + " of " + STAGES.length + ": " + STAGES[state.stage].label;
+      (state.stage + 1) + "단계: " + STAGES[state.stage].label;
     $("#dash-progress-note").textContent = stageNote();
 
     var next = nextAction();
@@ -723,6 +751,8 @@
       $("#dash-next").appendChild(alt);
     }
 
+    renderVisitCard();
+    renderCreditGraph();
     renderIncomeCard();
     renderFarmCard();
     renderBatchCard();
@@ -730,7 +760,7 @@
     var ups = $("#dash-updates");
     ups.innerHTML = "";
     if (state.updates.length === 0) {
-      ups.appendChild(el("li", null, "Nothing yet. Updates appear here as your project moves along."));
+      ups.appendChild(el("li", null, "아직 소식이 없습니다. 일이 진행되면 여기에 알려 드립니다."));
     } else {
       state.updates.forEach(function (u) {
         var li = el("li", null, u.text);
@@ -763,30 +793,40 @@
     var advBtn = $("#btn-advance-open");
 
     if (state.stage >= 7 && state.season) {
-      money.textContent = dong(state.season.paid_out);
-      note.textContent = "Paid on " + DEMO.payment_date + ".";
+      money.textContent = won(state.season.paid_out);
+      note.textContent = DEMO.payment_date + "에 입금했습니다.";
       advBtn.hidden = true;
       return;
     }
     if (state.season) {
-      money.textContent = dong(state.season.farmer_payment - advanceTaken());
-      note.textContent = "From " + state.season.credits_now +
-        " credits sold. A further " + state.season.credits_held +
-        " are held as a safeguard.";
+      money.textContent = won(state.season.farmer_payment - advanceTaken());
+      note.textContent = "팔 수 있는 크레딧 " + state.season.credits_now +
+        "톤 기준입니다. " + state.season.credits_buffer +
+        "톤은 안전장치로 남겨 두고 팔지 않습니다.";
       advBtn.hidden = state.stage >= 7;
       return;
     }
     if (state.estimate) {
-      money.textContent = vnd.format(state.estimate.income_low) + "\u2013" +
-        dong(state.estimate.income_high);
-      note.textContent = "An estimate, not a guaranteed payment. The final " +
-        "figure depends on independent verification and the sale price.";
+      money.textContent = state.estimate.income_high > 0 ?
+        wonRange(state.estimate.income_low, state.estimate.income_high) : "0원";
+      note.textContent = "예상치이며 확정된 돈이 아닙니다. 검증 결과와 판매 " +
+        "가격에 따라 달라집니다.";
       advBtn.hidden = state.batches.length === 0;
       return;
     }
-    money.textContent = "\u2014";
-    note.textContent = "Register your field to see an estimate.";
+    money.textContent = "—";
+    note.textContent = "논을 등록하시면 예상 금액이 나옵니다.";
     advBtn.hidden = true;
+  }
+
+  function farmSizeText(f) {
+    var entered = f.size_entered !== undefined ? f.size_entered : f.farm_size;
+    var text = Number(entered).toLocaleString("ko-KR") + unitLabel(f.unit);
+    if (f.unit !== "pyeong" && CONST.hectares_per_unit) {
+      var pyeong = f.farm_size / CONST.hectares_per_unit.pyeong;
+      text += " (약 " + Math.round(pyeong).toLocaleString("ko-KR") + "평)";
+    }
+    return text;
   }
 
   function renderFarmCard() {
@@ -794,15 +834,13 @@
     dl.innerHTML = "";
     if (!state.farm) return;
     var f = state.farm;
-    kv(dl, "Name", f.field_name);
-    kv(dl, "Size", (f.size_entered !== undefined ? f.size_entered : f.farm_size) +
-      " " + (f.unit === "cong" ? "công" : "ha"));
-    kv(dl, "Crop", "Rice");
-    kv(dl, "Location", f.lat.toFixed(4) + ", " + f.lng.toFixed(4));
-    kv(dl, "Land", f.ownership === "tenant" ? "Rented" : "Owned");
-    kv(dl, "Field ID", f.farm_id, true);
+    kv(dl, "이름", f.field_name);
+    kv(dl, "면적", farmSizeText(f));
+    kv(dl, "작물", "벼");
+    kv(dl, "땅", f.ownership === "tenant" ? "빌린 땅" : "내 땅");
+    kv(dl, "논 번호", f.farm_id, true);
     if (f.boundary && f.boundary.length >= 3) {
-      kv(dl, "Boundary", f.boundary.length + " points marked");
+      kv(dl, "경계", "점 " + f.boundary.length + "개 표시함");
     }
   }
 
@@ -815,10 +853,10 @@
     state.batches.forEach(function (b, i) {
       var li = el("li");
       var left = el("div");
-      left.appendChild(el("span", "b-name", "Batch " + (i + 1)));
-      left.appendChild(el("span", "b-meta", b.date + " \u00b7 " + b.biochar_kg + " kg biochar"));
+      left.appendChild(el("span", "b-name", (i + 1) + "번째 작업"));
+      left.appendChild(el("span", "b-meta", b.date + " · 숯 " + b.biochar_kg + "kg"));
       li.appendChild(left);
-      li.appendChild(el("span", "b-meta", b.yield_pct ? b.yield_pct + "% yield" : ""));
+      li.appendChild(el("span", "b-meta", b.yield_pct ? "숯 비율 " + b.yield_pct + "%" : ""));
       list.appendChild(li);
     });
   }
@@ -850,7 +888,7 @@
       if (n === i) d.classList.add("is-now");
       prog.appendChild(d);
     });
-    prog.setAttribute("aria-label", "Card " + (i + 1) + " of " + TRAINING.length);
+    prog.setAttribute("aria-label", TRAINING.length + "장 중 " + (i + 1) + "번째");
 
     var box = $("#train-card");
     box.innerHTML = "";
@@ -860,12 +898,16 @@
     c.appendChild(glyph);
     c.appendChild(el("h2", "tc-title", card.title));
     c.appendChild(el("p", "tc-body", card.body));
-    c.appendChild(el("p", "tc-count", "Card " + (i + 1) + " of " + TRAINING.length));
+    c.appendChild(el("p", "tc-count", TRAINING.length + "장 중 " + (i + 1) + "번째"));
     box.appendChild(c);
 
     $("#btn-train-prev").disabled = (i === 0);
     $("#btn-train-next").textContent =
-      (i === TRAINING.length - 1) ? "Finish training" : "Next";
+      (i === TRAINING.length - 1) ? "다 읽었어요" : "다음";
+
+    if (prefs.speak && currentScreen === "training") {
+      speak(card.title + ". " + card.body);
+    }
   }
 
   /* One small flat-shape scene per training card, drawn from primitives
@@ -1027,7 +1069,7 @@
 
   RENDER.evidence = function () {
     if (!state.draft) state.draft = blankDraft();
-    $("#ev-title").textContent = "Batch " + (state.batches.length + 1);
+    $("#ev-title").textContent = (state.batches.length + 1) + "번째 작업 기록";
 
     $$('.screen[data-screen="evidence"] .photo-slot').forEach(function (slot) {
       restorePhotoSlot(slot, state.draft.photos[slot.dataset.slot]);
@@ -1039,7 +1081,7 @@
 
     if (state.draft.gps) {
       $("#ev-gps-status").textContent =
-        "Location recorded: " + state.draft.gps.lat.toFixed(4) + ", " +
+        "위치를 기록했습니다: " + state.draft.gps.lat.toFixed(4) + ", " +
         state.draft.gps.lng.toFixed(4);
       $("#ev-gps-tick").hidden = false;
     } else {
@@ -1051,10 +1093,8 @@
   };
 
   /* Five things make up a batch: three photos, one pair of weights, one
-     GPS point. This is shown at the top of the long evidence form so the
-     farmer can see how much is left without scrolling through everything
-     already done — and completed cards get a paddy-green border so a
-     glance down the page shows what still needs attention. */
+     GPS point. Shown at the top of the long form so the farmer can see how
+     much is left without scrolling. */
   function updateEvidenceProgress() {
     var d = state.draft || blankDraft();
     var photosDone = ["straw", "kiln", "biochar"].filter(function (k) {
@@ -1064,8 +1104,8 @@
     var gpsDone = !!d.gps;
     var done = photosDone + (weightsDone ? 1 : 0) + (gpsDone ? 1 : 0);
 
-    var el = $("#ev-progress");
-    if (el) el.textContent = done + " of 5 ready";
+    var node = $("#ev-progress");
+    if (node) node.textContent = "5개 중 " + done + "개 끝남";
 
     var weightCard = $(".weight-card");
     if (weightCard) weightCard.classList.toggle("is-done", weightsDone);
@@ -1082,31 +1122,31 @@
     if (entry && entry.url) {
       img.src = entry.url;
       img.hidden = false;
-      img.alt = "Photo you uploaded for this step";
+      img.alt = "이 단계에 올리신 사진";
       meta.hidden = false;
       meta.textContent = photoMetaText(entry);
       tick.hidden = false;
       slot.classList.add("is-done");
-      if (label) label.textContent = "Replace photo";
+      if (label) label.textContent = "사진 바꾸기";
     } else {
       img.hidden = true;
       img.removeAttribute("src");
       meta.hidden = true;
       tick.hidden = true;
       slot.classList.remove("is-done");
-      if (label) label.textContent = "Take or choose photo";
+      if (label) label.textContent = "사진 찍기 / 고르기";
     }
   }
 
   function photoMetaText(entry) {
     var bits = [
-      entry.size_kb + " KB",
-      new Date(entry.captured_at).toLocaleString("vi-VN", {
-        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+      entry.size_kb + "KB",
+      new Date(entry.captured_at).toLocaleString("ko-KR", {
+        month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"
       })
     ];
-    if (entry.is_duplicate) bits.push("Already submitted before");
-    return bits.join(" \u00b7 ");
+    if (entry.is_duplicate) bits.push("전에 낸 사진과 같음");
+    return bits.join(" · ");
   }
 
   function updateYieldHint() {
@@ -1114,11 +1154,11 @@
     var char = parseFloat($("#ev-biochar").value);
     var hint = $("#ev-yield-hint");
     if (!straw || !char || straw <= 0 || char <= 0) {
-      hint.textContent = "A kiln usually turns about a quarter of the straw into biochar.";
+      hint.textContent = "보통 볏짚 무게의 30%쯤이 숯으로 나옵니다.";
       return;
     }
     var pct = (char / straw) * 100;
-    hint.textContent = pct.toFixed(0) + "% of the straw became biochar.";
+    hint.textContent = "볏짚의 " + pct.toFixed(0) + "%가 숯이 됐습니다.";
   }
 
   RENDER.quality = function () {
@@ -1127,14 +1167,14 @@
 
     var icon = $("#qc-icon");
     icon.className = "result-icon " + (r.status === "ready" ? "icon-good" : "icon-warn");
-    icon.textContent = r.status === "ready" ? "\u2713" : "!";
+    icon.textContent = r.status === "ready" ? "✓" : "!";
 
     $("#qc-title").textContent = r.headline;
     $("#qc-summary").textContent = r.summary;
     $("#qc-disclaimer").textContent = r.disclaimer;
 
-    renderNoteBlock($("#qc-issues"), r.issues, "Please fix these", "callout-bad", "issue-list");
-    renderNoteBlock($("#qc-warnings"), r.warnings, "Worth checking", "callout-warn", "warn-list");
+    renderNoteBlock($("#qc-issues"), r.issues, "이것을 고쳐 주세요", "callout-bad", "issue-list");
+    renderNoteBlock($("#qc-warnings"), r.warnings, "한 번 확인해 주세요", "callout-warn", "warn-list");
 
     var sat = $("#qc-satellite");
     if (r.satellite) {
@@ -1155,13 +1195,13 @@
     var secondary = $("#btn-qc-secondary");
 
     if (r.status === "ready") {
-      primary.textContent = "Save this batch";
+      primary.textContent = "이 기록 저장하기";
       primary.onclick = saveBatch;
       secondary.hidden = false;
-      secondary.textContent = "Go back and change something";
+      secondary.textContent = "돌아가서 고치기";
       secondary.onclick = function () { go("evidence"); };
     } else {
-      primary.textContent = "Go back and fix it";
+      primary.textContent = "돌아가서 고치기";
       primary.onclick = function () { go("evidence"); };
       secondary.hidden = true;
     }
@@ -1187,11 +1227,11 @@
 
     var dl = $("#v-package");
     dl.innerHTML = "";
-    kv(dl, "Batches", String(state.batches.length));
-    kv(dl, "Photos", String(state.batches.length * 3));
-    kv(dl, "Biochar recorded", totalBiochar() + " kg");
-    kv(dl, "Field ID", state.farm ? state.farm.farm_id : "\u2014", true);
-    kv(dl, "Period", DEMO.verification_period);
+    kv(dl, "작업 기록", state.batches.length + "건");
+    kv(dl, "사진", (state.batches.length * 3) + "장");
+    kv(dl, "기록한 숯", totalBiochar() + "kg");
+    kv(dl, "논 번호", state.farm ? state.farm.farm_id : "—", true);
+    kv(dl, "기간", DEMO.verification_period);
 
     var btn = $("#btn-v-advance");
     var step = VERIFY_STEPS[state.verifyStep];
@@ -1200,13 +1240,13 @@
     btn.hidden = false;
 
     if (step.key === "moreinfo" && !state.moreInfoDone) {
-      btn.textContent = "Upload the photo they asked for";
+      btn.textContent = "요청한 사진 보내기";
       btn.onclick = function () { go("more-evidence"); };
     } else if (step.key === "complete") {
-      btn.textContent = "See my credits";
+      btn.textContent = "내 크레딧 보기";
       btn.onclick = function () { finishVerification(); };
     } else {
-      btn.textContent = "Continue";
+      btn.textContent = "다음 (시연용 진행)";
       btn.onclick = function () { advanceVerification(); };
     }
   };
@@ -1217,19 +1257,19 @@
     var s = state.season;
     if (!s) return;
     $("#iss-total").textContent = s.credits_total;
-    $("#iss-now").textContent = s.credits_now;
-    $("#iss-held").textContent = s.credits_held;
-    $("#iss-safeguard").textContent = s.safeguard_note;
+    $("#iss-now").textContent = s.credits_now + "톤";
+    $("#iss-held").textContent = s.credits_buffer + "톤";
+    $("#iss-safeguard").textContent = s.buffer_note;
     $("#iss-context").textContent = s.context_note || "";
 
     var dl = $("#iss-record");
     dl.innerHTML = "";
-    kv(dl, "Verification period", DEMO.verification_period);
-    kv(dl, "Issuance date", DEMO.issuance_date);
-    kv(dl, "Registry status", "Issued");
-    kv(dl, "Serial number", DEMO.registry_serial, true);
-    kv(dl, "Field ID", state.farm ? state.farm.farm_id : "\u2014", true);
-    kv(dl, "Biochar recorded", s.biochar_kg + " kg");
+    kv(dl, "검증 기간", DEMO.verification_period);
+    kv(dl, "발행일", DEMO.issuance_date);
+    kv(dl, "등록부 상태", "발행됨 (시연)");
+    kv(dl, "일련번호", DEMO.registry_serial, true);
+    kv(dl, "논 번호", state.farm ? state.farm.farm_id : "—", true);
+    kv(dl, "기록한 숯", s.biochar_kg + "kg");
   };
 
   RENDER.sale = function () {
@@ -1260,10 +1300,10 @@
 
     var btn = $("#btn-sale-advance");
     if (state.saleStep >= SALE_STEPS.length - 1) {
-      btn.textContent = "See my payment";
+      btn.textContent = "입금 내역 보기";
       btn.onclick = completePayment;
     } else {
-      btn.textContent = "Continue";
+      btn.textContent = "다음 (시연용 진행)";
       btn.onclick = function () {
         state.saleStep = Math.min(state.saleStep + 1, SALE_STEPS.length - 1);
         var label = SALE_STEPS[state.saleStep].label;
@@ -1278,32 +1318,32 @@
   RENDER.payment = function () {
     var s = state.season;
     if (!s) return;
-    $("#pay-amount").textContent = dong(s.paid_out);
+    $("#pay-amount").textContent = won(s.paid_out);
 
     var dl = $("#pay-details");
     dl.innerHTML = "";
-    kv(dl, "Payment date", DEMO.payment_date);
-    kv(dl, "Field", state.farm ? state.farm.field_name : "\u2014");
-    kv(dl, "Credits sold", String(s.credits_now));
-    kv(dl, "Buyer", DEMO.buyer);
-    kv(dl, "Reference", DEMO.payment_reference, true);
+    kv(dl, "입금일", DEMO.payment_date);
+    kv(dl, "논", state.farm ? state.farm.field_name : "—");
+    kv(dl, "판 크레딧", s.credits_now + "톤");
+    kv(dl, "1톤 가격 (가정)", won(s.price_per_tonne || CONST.price_per_tonne));
+    kv(dl, "농가 몫", (CONST.farmer_share_pct || 65) + "%");
+    kv(dl, "산 곳", DEMO.buyer);
+    kv(dl, "거래 번호", DEMO.payment_reference, true);
 
     var advBox = $("#pay-advance-box");
     if (state.advance) {
       advBox.hidden = false;
       $("#pay-advance-note").textContent =
-        "You took " + dong(state.advance.amount) + " early on " +
-        state.advance.date + ". With the " +
-        dong(state.advance.fee) + " service charge, " +
-        dong(state.advance.total) + " was deducted from this payment.";
+        state.advance.date + "에 " + won(state.advance.amount) + "을 미리 받으셨습니다. " +
+        "수수료 " + won(state.advance.fee) + "를 더한 " +
+        won(state.advance.total) + "을 이번 입금에서 뺐습니다.";
     } else {
       advBox.hidden = true;
     }
 
     $("#pay-held-note").textContent =
-      s.credits_held + " credits are still held as a safeguard, worth about " +
-      dong(s.held_value) + " to you. They are released after the next " +
-      "review and paid to you then.";
+      s.credits_buffer + "톤은 안전장치(영속성 버퍼)로 남겨 두었고 팔지 않습니다. " +
+      "숯이 예상보다 빨리 분해될 경우를 대비한 몫입니다.";
   };
 
   /* --- terms ------------------------------------------------------------ */
@@ -1315,12 +1355,13 @@
     var chain = $("#terms-chain");
     if (chain.childElementCount === 0) {
       [
-        "How much straw your field produces each season.",
-        "How much of it can be collected without harming your soil.",
-        "How much biochar that straw makes in a kiln.",
-        "How much carbon is in the biochar, and how much is still there in 100 years.",
-        "Minus the emissions from collecting, transporting and running the kiln.",
-        "Multiplied by the credit price, then your share of it."
+        "1ha에서 한 해(1작)에 나오는 볏짚: 5톤으로 가정",
+        "볏짚의 30%가 숯(바이오차)이 된다고 가정",
+        "숯 1톤이 이산화탄소 1.5톤을 붙잡는다고 가정 (알려진 값 중 낮은 쪽)",
+        "아산화질소(N₂O) 차감: " + (CONST.n2o_decided ? Math.round(CONST.n2o_deduction * 100) + "%" : "아직 정하지 않음 (지금은 0%)"),
+        (CONST.buffer_share_pct || 20) + "%는 안전장치로 남기고 팔지 않음 (자체 설정한 보수적 가정)",
+        "남은 양 × 크레딧 가격 × 농가 몫 " + (CONST.farmer_share_pct || 65) + "%",
+        "그래서 1ha에 한 해 약 " + (CONST.net_t_per_ha || 1.8) + "톤입니다."
       ].forEach(function (t) { chain.appendChild(el("li", null, t)); });
     }
   };
@@ -1330,10 +1371,10 @@
     container.innerHTML = "";
     var farmerShare = CONST.farmer_share_pct || 65;
     var rows = [
-      { pct: farmerShare, label: "Farmer payment", detail: "paid to you", farmer: true },
-      { pct: 14, label: "Independent verification", detail: "verification and registry" },
-      { pct: 13, label: "Programme delivery", detail: "kilns, training and field staff" },
-      { pct: 8, label: "Credit sale", detail: "finding buyers and managing the sale" }
+      { pct: farmerShare, label: "농가 몫", detail: "농가에 입금", farmer: true },
+      { pct: 14, label: "독립 검증", detail: "검증과 등록부 비용" },
+      { pct: 13, label: "사업 운영", detail: "볏짚 수거, 숯 설비, 현장 담당자" },
+      { pct: 8, label: "크레딧 판매", detail: "살 기업 찾기와 판매 관리" }
     ];
     rows.forEach(function (r) {
       var li = el("li", r.farmer ? "is-farmer" : "");
@@ -1350,14 +1391,24 @@
      ACTIONS
      ====================================================================== */
 
+  function totalBiochar() {
+    return state.batches.reduce(function (sum, b) {
+      return sum + (Number(b.biochar_kg) || 0);
+    }, 0);
+  }
+
+  function seasonYear(n) {
+    return 2025 + (n || 1);
+  }
+
   function submitForVerification() {
     if (state.batches.length === 0) {
-      toast("Record at least one batch first.");
+      toast("작업을 한 건 이상 먼저 기록해 주세요.");
       return;
     }
     setStage(5);
     state.verifyStep = 0;
-    addUpdate("Your batches were sent for verification.");
+    addUpdate("작업 기록을 검증 신청했습니다.");
     save();
     go("verification");
   }
@@ -1377,18 +1428,18 @@
         state.season = {
           credits_total: data.credits_total,
           credits_now: data.credits_now,
-          credits_held: data.credits_held,
+          credits_buffer: data.credits_buffer,
           farmer_payment: data.farmer_payment,
-          held_value: data.held_value,
+          price_per_tonne: data.price_per_tonne,
           biochar_kg: data.biochar_kg,
-          safeguard_note: data.safeguard_note,
+          buffer_note: data.buffer_note,
           context_note: data.context_note,
           batch_count: data.batch_count,
           paid_out: 0
         };
         setStage(6);
         state.saleStep = 0;
-        addUpdate("Credits issued: " + data.credits_total + ".");
+        addUpdate("크레딧 " + data.credits_total + "톤이 발행됐습니다.");
         save();
         go("issued");
       })
@@ -1400,7 +1451,7 @@
     var deduction = advanceTaken();
     s.paid_out = Math.max(0, s.farmer_payment - deduction);
     setStage(7);
-    addUpdate("Payment of " + dong(s.paid_out) + " sent to you.");
+    addUpdate(won(s.paid_out) + "을 입금했습니다.");
     save();
     go("payment");
   }
@@ -1422,19 +1473,18 @@
       gps: d.gps
     });
     setStage(4);
-    addUpdate("Batch " + state.batches.length + " passed the quality check.");
+    addUpdate(state.batches.length + "번째 작업 기록이 사전 점검을 통과했습니다.");
     state.draft = blankDraft();
     save();
-    toast("Batch saved");
+    toast("기록을 저장했습니다");
     go("dashboard");
   }
 
   function resetAll() {
-    if (!confirm("This clears everything and starts the demo again. Continue?")) return;
+    if (!confirm("모든 기록을 지우고 시연을 처음부터 다시 합니다. 계속할까요?")) return;
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
     state = clone(defaultState);
     estPractice = null;
-    estSeasons = 2;
     eligAnswers = {};
     $("#elig-questions").innerHTML = "";
     $("#est-practice").innerHTML = "";
@@ -1449,10 +1499,10 @@
   function locate(statusNode, onDone) {
     if (!navigator.geolocation) {
       statusNode.textContent =
-        "This device cannot share its location. Enter it by hand below.";
+        "이 기기는 위치를 알려 줄 수 없습니다. 숫자로 직접 넣어 주세요.";
       return;
     }
-    statusNode.textContent = "Finding your location\u2026";
+    statusNode.textContent = "위치를 찾는 중\u2026";
     navigator.geolocation.getCurrentPosition(
       function (pos) {
         onDone(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
@@ -1460,12 +1510,12 @@
       function (err) {
         var msg;
         if (err.code === 1) {
-          msg = "You did not allow location access. That is fine \u2014 " +
-                "enter the location by hand below instead.";
+          msg = "위치 사용을 허락하지 않으셨습니다. 괜찮습니다. " +
+                "지도를 누르거나 숫자로 직접 넣어 주세요.";
         } else if (err.code === 3) {
-          msg = "Finding your location took too long. Try again, or enter it by hand.";
+          msg = "위치 찾기가 오래 걸립니다. 다시 해 보시거나 직접 넣어 주세요.";
         } else {
-          msg = "Could not find your location. Enter it by hand below.";
+          msg = "위치를 찾지 못했습니다. 지도를 누르거나 직접 넣어 주세요.";
         }
         statusNode.textContent = msg;
       },
@@ -1490,7 +1540,7 @@
     }
     try {
       map = L.map("map", { attributionControl: true })
-        .setView([DEMO.field_lat || 30.9, DEMO.field_lng || 75.85], 13);
+        .setView([DEMO.field_lat || 35.803, DEMO.field_lng || 126.88], 14);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
         attribution: "\u00a9 OpenStreetMap"
@@ -1541,19 +1591,19 @@
   function updateBoundaryStatus() {
     var node = $("#boundary-status");
     var n = boundaryPoints.length;
-    if (n === 0) { node.textContent = "No points marked yet."; return; }
+    if (n === 0) { node.textContent = "아직 찍은 점이 없습니다."; return; }
     if (n < 3) {
-      node.textContent = n + " point" + (n === 1 ? "" : "s") +
-        " marked. Mark at least three to close the shape.";
+      node.textContent = "점 " + n + "개를 찍었습니다. 세 개 이상 찍어야 모양이 닫힙니다.";
       return;
     }
     var hectares = polygonHectares(boundaryPoints);
-    node.textContent = n + " points marked. That is about " +
-      hectares.toFixed(2) + " ha.";
+    var pyeong = Math.round(hectares / (CONST.hectares_per_unit ? CONST.hectares_per_unit.pyeong : 0.00033058));
+    node.textContent = "점 " + n + "개를 찍었습니다. 약 " +
+      pyeong.toLocaleString("ko-KR") + "평 (" + hectares.toFixed(2) + "ha)입니다.";
     var sizeInput = $("#fm-size");
-    farmUnit = "ha";
-    $("#fm-unit-label").textContent = "ha";
-    if (sizeInput && !sizeInput.value) sizeInput.value = hectares.toFixed(2);
+    farmUnit = "pyeong";
+    $("#fm-unit-label").textContent = unitLabel("pyeong");
+    if (sizeInput) sizeInput.value = pyeong;
   }
 
   /* Shoelace formula on a local equirectangular projection. Accurate enough
@@ -1586,17 +1636,20 @@
     return 0;
   }
 
+  function advanceMax() {
+    return Math.floor(expectedPayment() * ADVANCE_MAX_SHARE / 1000) * 1000;
+  }
+
   function openAdvance() {
-    var max = Math.floor(expectedPayment() * ADVANCE_MAX_SHARE / 100) * 100;
+    var max = advanceMax();
     if (max <= 0) {
-      toast("There is nothing to advance yet.");
+      toast("아직 미리 받을 수 있는 돈이 없습니다.");
       return;
     }
     $("#adv-amount").max = max;
     $("#adv-amount").value = "";
     $("#adv-max").textContent =
-      "You can take up to " + dong(max) + " now. That is half of the " +
-      "lower end of what you are expected to earn.";
+      "지금 최대 " + won(max) + "까지 받으실 수 있습니다. 예상 금액 중 낮은 쪽의 절반입니다.";
     $("#adv-summary").innerHTML = "";
     clearError($("#adv-err"));
     $("#advance-modal").hidden = false;
@@ -1610,27 +1663,25 @@
     if (!amount || amount <= 0) return;
     var fee = Math.round(amount * ADVANCE_FEE_RATE);
     var dl = el("dl", "kv");
-    kv(dl, "You receive now", dong(amount));
-    kv(dl, "Service charge", dong(fee));
-    kv(dl, "Deducted at payment", dong(amount + fee));
+    kv(dl, "지금 받는 돈", won(amount));
+    kv(dl, "수수료 (" + Math.round(ADVANCE_FEE_RATE * 100) + "%)", won(fee));
+    kv(dl, "나중에 빼는 돈", won(amount + fee));
     box.appendChild(dl);
-    var note = el("p", "small",
-      "If the credits sell for less than expected, you keep what you were " +
-      "already paid. That risk is ours, not yours.");
-    box.appendChild(note);
+    box.appendChild(el("p", "small",
+      "크레딧이 예상보다 싸게 팔려도 이미 받으신 돈은 돌려주지 않으셔도 됩니다. 그 위험은 저희가 집니다."));
   }
 
   function confirmAdvance() {
     var amount = parseFloat($("#adv-amount").value);
-    var max = Math.floor(expectedPayment() * ADVANCE_MAX_SHARE / 100) * 100;
+    var max = advanceMax();
     var err = $("#adv-err");
 
     if (!amount || amount <= 0) {
-      showError(err, "Enter how much you need.");
+      showError(err, "얼마가 필요하신지 적어 주세요.");
       return;
     }
     if (amount > max) {
-      showError(err, "That is more than the " + dong(max) + " available.");
+      showError(err, "받으실 수 있는 " + won(max) + "보다 많습니다.");
       return;
     }
     var fee = Math.round(amount * ADVANCE_FEE_RATE);
@@ -1640,11 +1691,601 @@
       total: amount + fee,
       date: nowLabel()
     };
-    addUpdate("Early payment of " + dong(amount) + " sent to you.");
+    addUpdate(won(amount) + "을 미리 보내 드렸습니다.");
     save();
     $("#advance-modal").hidden = true;
-    toast("Early payment arranged");
+    toast("미리 받기를 신청했습니다");
     RENDER.dashboard();
+  }
+
+  /* ======================================================================
+     PREFERENCES — big text and voice guidance
+     Kept apart from the farm state so "reset demo" does not undo the
+     reader's own display settings.
+     ====================================================================== */
+
+  var prefs = loadPrefs();
+
+  function loadPrefs() {
+    try {
+      var p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+      return { big: !!p.big, speak: !!p.speak };
+    } catch (e) {
+      return { big: false, speak: false };
+    }
+  }
+
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {}
+  }
+
+  function applyPrefs() {
+    document.documentElement.classList.toggle("big-text", prefs.big);
+    var big = $("#btn-bigtext");
+    big.setAttribute("aria-pressed", prefs.big ? "true" : "false");
+    $(".a11y-txt", big).textContent = prefs.big ? "글씨 보통" : "글씨 크게";
+    var sp = $("#btn-speak");
+    sp.setAttribute("aria-pressed", prefs.speak ? "true" : "false");
+    $("#btn-speak-label").textContent = prefs.speak ? "소리 끄기" : "소리로 듣기";
+    if (map) setTimeout(function () { map.invalidateSize(); }, 80);
+  }
+
+  /* --- speech (browser built-in, free, no API key) ----------------------- */
+
+  var koVoice = null;
+
+  function speechSupported() {
+    return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  }
+
+  function pickVoice() {
+    if (!speechSupported()) return;
+    var voices = window.speechSynthesis.getVoices() || [];
+    koVoice = voices.filter(function (v) { return /^ko/i.test(v.lang); })[0] || null;
+  }
+
+  /* Numbers like "188,000~235,000원" are read badly by most voices, so the
+     range sign is spoken as a word. */
+  function speakable(text) {
+    return String(text || "")
+      .replace(/~/g, " 에서 ")
+      .replace(/·/g, ", ")
+      .replace(/N₂O/g, "아산화질소")
+      .replace(/CO₂/g, "이산화탄소")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function speak(text) {
+    if (!speechSupported()) {
+      toast("이 기기에서는 소리로 읽기를 쓸 수 없습니다.");
+      return;
+    }
+    var synth = window.speechSynthesis;
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(speakable(text));
+    u.lang = "ko-KR";
+    u.rate = 0.9;
+    if (koVoice) u.voice = koVoice;
+    synth.speak(u);
+  }
+
+  function stopSpeaking() {
+    if (speechSupported()) window.speechSynthesis.cancel();
+  }
+
+  var SPEAK_SELECTORS = [
+    "h1", ".stage-tag", ".screen-sub", ".money-label", ".money-value",
+    ".next-title", ".next-body", "#dash-visit .card-label", ".visit-title",
+    ".tc-title", ".tc-body", ".credit-total", ".credit-total-label",
+    "#cal-detail"
+  ];
+
+  function screenText(name) {
+    var root = $('.screen[data-screen="' + name + '"]');
+    if (!root) return "";
+    var parts = [];
+    $$(SPEAK_SELECTORS.join(","), root).forEach(function (node) {
+      if (node.closest("[hidden]")) return;
+      var t = (node.textContent || "").trim();
+      if (t && parts.indexOf(t) === -1) parts.push(t);
+    });
+    return parts.join(". ");
+  }
+
+  function speakScreen() {
+    if (currentScreen) speak(screenText(currentScreen));
+  }
+
+  /* ======================================================================
+     HELP CHATBOT
+     Rule-based FAQ on the server (/api/chat). No AI service, no API key.
+     ====================================================================== */
+
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var chatStarted = false;
+
+  function chatContext() {
+    var nv = nextVisit();
+    var ctx = { name: state.name || "" };
+    if (nv) ctx.next_visit = { when: visitWhen(nv), title: visitInfo(nv).title };
+    if (state.estimate && state.estimate.income_high > 0) {
+      ctx.income_text = wonRange(state.estimate.income_low, state.estimate.income_high);
+    }
+    return ctx;
+  }
+
+  function chatBubble(text, who) {
+    var row = el("div", "chat-row chat-" + who);
+    var bubble = el("div", "chat-bubble", text);
+    row.appendChild(bubble);
+    if (who === "bot") {
+      var listen = el("button", "chat-listen", "🔊 듣기");
+      listen.type = "button";
+      listen.setAttribute("aria-label", "이 답을 소리로 듣기");
+      listen.addEventListener("click", function () { speak(text); });
+      row.appendChild(listen);
+    }
+    var log = $("#chat-log");
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderSuggestions(list) {
+    var box = $("#chat-suggest");
+    box.innerHTML = "";
+    (list || []).forEach(function (q) {
+      var b = el("button", "chat-chip", q);
+      b.type = "button";
+      b.addEventListener("click", function () { sendChat(q); });
+      box.appendChild(b);
+    });
+  }
+
+  function sendChat(message) {
+    message = (message || "").trim();
+    if (!message) return;
+    chatBubble(message, "me");
+    $("#chat-input").value = "";
+    api("/api/chat", { message: message, context: chatContext() })
+      .then(function (data) {
+        chatBubble(data.answer, "bot");
+        renderSuggestions(data.suggestions);
+        if (prefs.speak) speak(data.answer);
+      })
+      .catch(function (err) { chatBubble(err.message, "bot"); });
+  }
+
+  function openChat() {
+    $("#chat").hidden = false;
+    if (!chatStarted) {
+      chatStarted = true;
+      var hello = (state.name ? state.name + "님, " : "") +
+        "안녕하세요. 궁금한 것을 아래 버튼으로 누르시거나 적어 주세요.";
+      chatBubble(hello, "bot");
+      renderSuggestions([
+        "돈은 언제 받아요?", "다음 방문은 언제예요?", "돈이 드나요?",
+        "바이오차가 뭐예요?", "볏짚은 어떻게 해요?", "담당자와 통화하고 싶어요"
+      ]);
+      if (prefs.speak) speak(hello);
+    }
+    setTimeout(function () { $("#chat-input").focus(); }, 50);
+  }
+
+  function closeChat() {
+    $("#chat").hidden = true;
+    $("#btn-chat-open").focus();
+  }
+
+  function listenOnce() {
+    if (!Recognition) return;
+    var rec = new Recognition();
+    rec.lang = "ko-KR";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    var mic = $("#btn-chat-mic");
+    mic.classList.add("is-on");
+    toast("말씀하세요…");
+    rec.onresult = function (e) {
+      var said = e.results[0][0].transcript;
+      sendChat(said);
+    };
+    rec.onerror = function () { toast("잘 듣지 못했습니다. 다시 눌러 주세요."); };
+    rec.onend = function () { mic.classList.remove("is-on"); };
+    rec.start();
+  }
+
+  /* ======================================================================
+     VISIT CALENDAR
+     Visit dates live in localStorage with the rest of the farm state. In
+     the demo they are generated from the registration date; a real service
+     would receive them from field staff.
+     ====================================================================== */
+
+  var WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+  var VISIT_TYPES = {
+    collect: { title: "볏짚 수거", time: "오전 9시~12시",
+               note: "볏짚을 논 한쪽에 모아 두세요. 태우지 마세요." },
+    apply:   { title: "숯 뿌리기", time: "오전 10시~오후 2시",
+               note: "만든 숯을 논에 무료로 뿌려 드립니다. 이날 사진도 함께 찍습니다." },
+    verify:  { title: "검증기관 현장 확인", time: "오후 2시~4시",
+               note: "검증기관 직원이 논을 둘러봅니다. 꼭 계시지 않아도 됩니다." },
+    request: { title: "상담 요청", time: "담당자가 전화로 시간을 정합니다",
+               note: "요청하신 날입니다. 담당자가 전화로 확인드립니다." }
+  };
+
+  function ymd(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+
+  function parseYmd(str) {
+    var p = String(str).split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+
+  function todayYmd() { return ymd(new Date()); }
+
+  function addDaysSkipSunday(base, days) {
+    var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
+    if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+    return d;
+  }
+
+  function ensureVisits() {
+    if (!state.farm || (state.visits && state.visits.length)) return;
+    var base = state.farm.registered_at ? new Date(state.farm.registered_at) : new Date();
+    state.visits = [
+      { id: "v-collect", type: "collect", date: ymd(addDaysSkipSunday(base, 4)) },
+      { id: "v-apply", type: "apply", date: ymd(addDaysSkipSunday(base, 18)) },
+      { id: "v-verify", type: "verify", date: ymd(addDaysSkipSunday(base, 52)) }
+    ];
+  }
+
+  function visitInfo(v) { return VISIT_TYPES[v.type] || VISIT_TYPES.request; }
+
+  function dateLabel(str) {
+    var d = parseYmd(str);
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + WEEKDAYS[d.getDay()] + ")";
+  }
+
+  function visitWhen(v) {
+    var info = visitInfo(v);
+    return dateLabel(v.date) + " " + info.time;
+  }
+
+  function sortedVisits() {
+    return (state.visits || []).slice().sort(function (a, b) {
+      return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+    });
+  }
+
+  function nextVisit() {
+    var today = todayYmd();
+    return sortedVisits().filter(function (v) { return v.date >= today; })[0] || null;
+  }
+
+  function daysUntil(str) {
+    var t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    return Math.round((parseYmd(str) - t) / 86400000);
+  }
+
+  function renderVisitCard() {
+    var card = $("#dash-visit");
+    var v = nextVisit();
+    if (!v) {
+      $("#dash-visit-title").textContent = "예정된 방문이 없습니다";
+      $("#dash-visit-note").textContent = "달력에서 상담을 요청하실 수 있습니다.";
+      $(".vd-month", card).textContent = "";
+      $(".vd-day", card).textContent = "—";
+      $(".vd-wd", card).textContent = "";
+      return;
+    }
+    var d = parseYmd(v.date);
+    var info = visitInfo(v);
+    var left = daysUntil(v.date);
+    $(".vd-month", card).textContent = (d.getMonth() + 1) + "월";
+    $(".vd-day", card).textContent = d.getDate();
+    $(".vd-wd", card).textContent = WEEKDAYS[d.getDay()] + "요일";
+    $("#dash-visit-title").textContent =
+      info.title + " · " + (left === 0 ? "오늘" : left === 1 ? "내일" : left + "일 뒤");
+    $("#dash-visit-note").textContent = dateLabel(v.date) + " " + info.time + ". " + info.note;
+  }
+
+  var calMonth = null;
+  var calSelected = null;
+
+  RENDER.calendar = function () {
+    ensureVisits();
+    if (!calMonth) {
+      var nv = nextVisit();
+      var base = nv ? parseYmd(nv.date) : new Date();
+      calMonth = new Date(base.getFullYear(), base.getMonth(), 1);
+      calSelected = nv ? nv.date : todayYmd();
+    }
+    drawCalendar();
+  };
+
+  function drawCalendar() {
+    $("#cal-title").textContent = calMonth.getFullYear() + "년 " + (calMonth.getMonth() + 1) + "월";
+    var grid = $("#cal-grid");
+    grid.innerHTML = "";
+
+    WEEKDAYS.forEach(function (w, i) {
+      var h = el("div", "cal-wd" + (i === 0 ? " is-sun" : i === 6 ? " is-sat" : ""), w);
+      h.setAttribute("role", "columnheader");
+      grid.appendChild(h);
+    });
+
+    var byDate = {};
+    (state.visits || []).forEach(function (v) {
+      (byDate[v.date] = byDate[v.date] || []).push(v);
+    });
+
+    var firstDay = calMonth.getDay();
+    var daysInMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
+    var today = todayYmd();
+
+    for (var b = 0; b < firstDay; b++) grid.appendChild(el("div", "cal-cell is-empty"));
+
+    for (var day = 1; day <= daysInMonth; day++) {
+      var date = new Date(calMonth.getFullYear(), calMonth.getMonth(), day);
+      var key = ymd(date);
+      var cell = el("button", "cal-cell");
+      cell.type = "button";
+      cell.dataset.date = key;
+      if (date.getDay() === 0) cell.classList.add("is-sun");
+      if (date.getDay() === 6) cell.classList.add("is-sat");
+      if (key === today) cell.classList.add("is-today");
+      if (key === calSelected) cell.classList.add("is-selected");
+      cell.appendChild(el("span", "cal-num", String(day)));
+      var label = (calMonth.getMonth() + 1) + "월 " + day + "일";
+      var visits = byDate[key] || [];
+      if (visits.length) {
+        cell.classList.add("has-visit", "type-" + visits[0].type);
+        var tag = el("span", "cal-tag", visitInfo(visits[0]).title.split(" ")[0]);
+        cell.appendChild(tag);
+        label += ", " + visits.map(function (v) { return visitInfo(v).title; }).join(", ");
+      }
+      if (key === today) label += ", 오늘";
+      cell.setAttribute("aria-label", label);
+      cell.addEventListener("click", (function (k) {
+        return function () {
+          calSelected = k;
+          drawCalendar();
+          if (prefs.speak) speak(($("#cal-detail").textContent || ""));
+        };
+      })(key));
+      grid.appendChild(cell);
+    }
+
+    drawCalendarDetail(byDate);
+    drawVisitList();
+  }
+
+  function drawCalendarDetail(byDate) {
+    var box = $("#cal-detail");
+    box.innerHTML = "";
+    if (!calSelected) return;
+    box.appendChild(el("span", "card-label", dateLabel(calSelected)));
+    var visits = byDate[calSelected] || [];
+    if (visits.length) {
+      visits.forEach(function (v) {
+        var info = visitInfo(v);
+        var item = el("div", "cal-item type-" + v.type);
+        item.appendChild(el("p", "visit-title", info.title));
+        item.appendChild(el("p", "small", info.time));
+        item.appendChild(el("p", "small", info.note));
+        if (v.type === "request") {
+          var cancel = el("button", "linkbtn linkbtn-danger", "상담 요청 취소");
+          cancel.type = "button";
+          cancel.addEventListener("click", function () {
+            state.visits = state.visits.filter(function (x) { return x.id !== v.id; });
+            addUpdate(dateLabel(v.date) + " 상담 요청을 취소했습니다.");
+            save();
+            drawCalendar();
+            toast("상담 요청을 취소했습니다");
+          });
+          item.appendChild(cancel);
+        }
+        box.appendChild(item);
+      });
+      return;
+    }
+    box.appendChild(el("p", "small", "이날은 방문 일정이 없습니다."));
+    if (calSelected >= todayYmd()) {
+      var req = el("button", "btn btn-primary btn-block", "이날 담당자 방문 요청하기");
+      req.type = "button";
+      req.addEventListener("click", function () {
+        state.visits.push({ id: "r-" + Date.now(), type: "request", date: calSelected });
+        addUpdate(dateLabel(calSelected) + " 상담을 요청했습니다.");
+        save();
+        drawCalendar();
+        toast("방문을 요청했습니다. 담당자가 전화드립니다.");
+      });
+      box.appendChild(req);
+    }
+  }
+
+  function drawVisitList() {
+    var list = $("#cal-list");
+    list.innerHTML = "";
+    var today = todayYmd();
+    var upcoming = sortedVisits().filter(function (v) { return v.date >= today; });
+    if (!upcoming.length) {
+      list.appendChild(el("li", null, "예정된 방문이 없습니다."));
+      return;
+    }
+    upcoming.forEach(function (v) {
+      var info = visitInfo(v);
+      var li = el("li", "type-" + v.type);
+      var btn = el("button", "visit-row");
+      btn.type = "button";
+      btn.appendChild(el("i", "cal-dot type-" + v.type));
+      var txt = el("span");
+      txt.appendChild(el("strong", null, info.title));
+      txt.appendChild(el("span", "small", visitWhen(v)));
+      btn.appendChild(txt);
+      btn.addEventListener("click", function () {
+        var d = parseYmd(v.date);
+        calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+        calSelected = v.date;
+        drawCalendar();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+  }
+
+  /* ======================================================================
+     CUMULATIVE CREDIT GRAPH
+     One entity (this farm's credits), so one hue: solid line for what is
+     recorded, dashed for the projection. The projection is labelled as
+     not guaranteed everywhere it appears.
+     ====================================================================== */
+
+  var PROJECT_YEARS = 4;
+
+  function netCreditsFromBiochar(kg) {
+    var c = CONST.co2e_per_t_biochar || 1.5;
+    var n2o = CONST.n2o_deduction || 0;
+    var buf = CONST.buffer_share !== undefined ? CONST.buffer_share : 0.2;
+    return (kg / 1000) * c * (1 - n2o) * (1 - buf);
+  }
+
+  function annualProjection() {
+    if (state.estimate && state.estimate.tonnes_point !== undefined) return state.estimate.tonnes_point;
+    if (state.farm) return state.farm.farm_size * (CONST.net_t_per_ha || 1.8);
+    return 0;
+  }
+
+  function creditSeries() {
+    var actual = [{ label: "시작", value: 0 }];
+    var cum = 0;
+    (state.history || []).forEach(function (h) {
+      cum += h.credits;
+      actual.push({ label: seasonYear(h.season) + "년", value: cum });
+    });
+    var current = state.season ? state.season.credits_now : netCreditsFromBiochar(totalBiochar());
+    cum += current;
+    actual.push({ label: seasonYear(state.seasonNumber) + "년", value: cum, current: true });
+
+    var proj = [{ label: actual[actual.length - 1].label, value: cum }];
+    var annual = annualProjection();
+    for (var k = 1; k <= PROJECT_YEARS; k++) {
+      proj.push({ label: seasonYear(state.seasonNumber + k) + "년", value: cum + annual * k });
+    }
+    return { actual: actual, proj: proj, total: cum, annual: annual };
+  }
+
+  function niceMax(v) {
+    if (v <= 0) return 1;
+    var mag = Math.pow(10, Math.floor(Math.log10(v)));
+    var steps = [1, 2, 2.5, 5, 10];
+    for (var i = 0; i < steps.length; i++) {
+      if (steps[i] * mag >= v) return steps[i] * mag;
+    }
+    return 10 * mag;
+  }
+
+  function fmtT(v) {
+    return (Math.round(v * 100) / 100).toLocaleString("ko-KR");
+  }
+
+  function renderCreditGraph() {
+    var data = creditSeries();
+    $("#cg-total").textContent = "지금까지 " + fmtT(data.total) + "톤";
+    $("#cg-total-note").textContent = data.total > 0 ?
+      (state.season ? "(검증 후 발행된 양)" :
+        (state.history || []).length ? "(올해 몫은 검증 전 예상치)" : "(검증 전 예상치)") :
+      "· 첫 작업을 기록하면 여기에 쌓입니다";
+
+    var svgns = "http://www.w3.org/2000/svg";
+    var W = 340, H = 210, L = 44, R = 14, T = 16, B = 34;
+    var all = data.actual.concat(data.proj.slice(1));
+    var n = all.length;
+    var ymax = niceMax(Math.max.apply(null, all.map(function (p) { return p.value; })) * 1.05);
+    function x(i) { return L + (W - L - R) * (n === 1 ? 0 : i / (n - 1)); }
+    function y(v) { return T + (H - T - B) * (1 - v / ymax); }
+
+    var svg = document.createElementNS(svgns, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "누적 크레딧 그래프. 지금까지 " + fmtT(data.total) +
+      "톤, " + data.proj[data.proj.length - 1].label + "까지 예상 " +
+      fmtT(data.proj[data.proj.length - 1].value) + "톤.");
+
+    function add(tag, attrs, parent) {
+      var node = document.createElementNS(svgns, tag);
+      for (var k in attrs) if (attrs.hasOwnProperty(k)) node.setAttribute(k, attrs[k]);
+      (parent || svg).appendChild(node);
+      return node;
+    }
+
+    [0, 0.5, 1].forEach(function (f) {
+      var v = ymax * f;
+      add("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), "class": "cg-grid" });
+      var t = add("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", "class": "cg-axis" });
+      t.textContent = fmtT(v) + "톤";
+    });
+
+    all.forEach(function (p, i) {
+      if (i === 0 || i === n - 1 || p.current) {
+        var t = add("text", { x: x(i), y: H - 10, "text-anchor": i === 0 ? "start" : i === n - 1 ? "end" : "middle", "class": "cg-axis" });
+        t.textContent = p.label;
+      }
+    });
+
+    var na = data.actual.length;
+    function pathFor(points, offset) {
+      return points.map(function (p, i) {
+        return (i === 0 ? "M" : "L") + x(i + offset).toFixed(1) + " " + y(p.value).toFixed(1);
+      }).join(" ");
+    }
+    add("path", { d: pathFor(data.proj, na - 1), "class": "cg-line-proj" });
+    add("path", { d: pathFor(data.actual, 0), "class": "cg-line-actual" });
+
+    var tip = $("#cg-tip");
+    function point(p, i, projected) {
+      var cx = x(i), cy = y(p.value);
+      add("circle", { cx: cx, cy: cy, r: 5, "class": projected ? "cg-dot-proj" : "cg-dot-actual" });
+      var hit = add("circle", { cx: cx, cy: cy, r: 16, "class": "cg-hit", tabindex: 0 });
+      var msg = p.label + ": 누적 " + fmtT(p.value) + "톤" + (projected ? " (예상, 보장 아님)" : p.current ? " (올해, 지금까지)" : "");
+      hit.setAttribute("aria-label", msg);
+      function showTip() { tip.textContent = msg; }
+      hit.addEventListener("click", showTip);
+      hit.addEventListener("mouseenter", showTip);
+      hit.addEventListener("focus", showTip);
+    }
+    data.actual.forEach(function (p, i) { if (i > 0) point(p, i, false); });
+    data.proj.forEach(function (p, i) { if (i > 0) point(p, na - 1 + i, true); });
+
+    var box = $("#cg-chart");
+    box.innerHTML = "";
+    box.appendChild(svg);
+    tip.textContent = "점을 누르면 숫자가 나옵니다.";
+
+    var table = $("#cg-table");
+    table.innerHTML = "";
+    var head = el("tr");
+    ["연도", "누적 크레딧", "구분"].forEach(function (h) { head.appendChild(el("th", null, h)); });
+    table.appendChild(head);
+    data.actual.slice(1).forEach(function (p) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, p.label));
+      tr.appendChild(el("td", null, fmtT(p.value) + "톤"));
+      tr.appendChild(el("td", null, p.current ? "올해 기록" : "기록"));
+      table.appendChild(tr);
+    });
+    data.proj.slice(1).forEach(function (p) {
+      var tr = el("tr");
+      tr.appendChild(el("td", null, p.label));
+      tr.appendChild(el("td", null, fmtT(p.value) + "톤"));
+      tr.appendChild(el("td", null, "예상"));
+      table.appendChild(tr);
+    });
   }
 
   /* ======================================================================
@@ -1670,16 +2311,6 @@
     $("#btn-reset").addEventListener("click", resetAll);
 
     /* --- estimator --- */
-    $$("#est-seasons .seg").forEach(function (seg) {
-      seg.addEventListener("click", function () {
-        estSeasons = Number(seg.dataset.value);
-        $$("#est-seasons .seg").forEach(function (s) {
-          var on = s === seg;
-          s.classList.toggle("is-on", on);
-          s.setAttribute("aria-checked", on ? "true" : "false");
-        });
-      });
-    });
     $$("#form-estimate [data-unit]").forEach(function (button) {
       button.addEventListener("click", function () {
         setEstimatorUnit(button.dataset.unit);
@@ -1697,35 +2328,31 @@
       var size = parseFloat(sizeEl.value);
       var bad = false;
       if (!sizeEl.value) {
-        showError(sizeErr, "Enter how big your field is.");
+        showError(sizeErr, "논 면적을 넣어 주세요.");
         bad = true;
       } else if (isNaN(size) || size <= 0) {
-        showError(sizeErr, "Field size must be more than zero.");
-        bad = true;
-      } else if (size > 500) {
-        showError(sizeErr, "That is larger than this service covers. Contact us directly.");
+        showError(sizeErr, "면적은 0보다 커야 합니다.");
         bad = true;
       }
       if (!estPractice) {
-        showError(practiceErr, "Choose what happens to your straw today.");
+        showError(practiceErr, "지금 볏짚을 어떻게 하시는지 골라 주세요.");
         bad = true;
       }
       if (bad) return;
 
       var btn = $("#btn-estimate");
-      busy(btn, true, "Calculating\u2026");
+      busy(btn, true, "계산 중\u2026");
       var input = {
         farm_size: size,
         unit: estUnit,
-        straw_practice: estPractice,
-        seasons: estSeasons
+        straw_practice: estPractice
       };
 
       api("/api/estimate", input)
         .then(function (data) {
           state.estimate = data;
           state.estimateInput = input;
-          farmUnit = data.unit || "ha";
+          farmUnit = data.unit || "pyeong";
           save();
           go("estimate-result");
         })
@@ -1741,11 +2368,11 @@
       clearError($("#su-mobile-err"));
 
       if (nameEl.value.trim().length < 2) {
-        showError($("#su-name-err"), "Enter your name.");
+        showError($("#su-name-err"), "성함을 입력해 주세요.");
         return;
       }
       var btn = $("#btn-send-otp");
-      busy(btn, true, "Sending\u2026");
+      busy(btn, true, "보내는 중\u2026");
       api("/api/send-otp", { name: nameEl.value.trim(), mobile: mobEl.value.trim() })
         .then(function (data) {
           state.name = nameEl.value.trim();
@@ -1763,7 +2390,7 @@
       var code = $("#su-otp").value;
       clearError($("#su-otp-err"));
       var btn = $("#btn-verify-otp");
-      busy(btn, true, "Checking\u2026");
+      busy(btn, true, "확인 중\u2026");
       api("/api/verify-otp", { code: code })
         .then(function () {
           state.onboarded = true;
@@ -1802,8 +2429,8 @@
       locate($("#locate-status"), function (lat, lng, acc) {
         setMarker(lat, lng);
         $("#locate-status").textContent =
-          "Location set, accurate to about " + Math.round(acc) + " m. " +
-          "Move the pin on the map if it is not quite right.";
+          "위치를 정했습니다 (오차 약 " + Math.round(acc) + "m). " +
+          "조금 다르면 지도에서 논을 다시 눌러 주세요.";
       });
     });
 
@@ -1832,17 +2459,16 @@
 
       var bad = false;
       if (name.length < 2) {
-        showError($("#fm-name-err"), "Give this field a name.");
+        showError($("#fm-name-err"), "논 이름을 적어 주세요.");
         bad = true;
       }
       if (!size || isNaN(size) || size <= 0) {
-        showError($("#fm-size-err"), "Enter how big the field is.");
+        showError($("#fm-size-err"), "논 면적을 넣어 주세요.");
         bad = true;
       }
       if (isNaN(lat) || isNaN(lng)) {
         showError($("#fm-loc-err"),
-          "Set the location \u2014 tap the map, use your current location, " +
-          "or type the coordinates.");
+          "\ub17c \uc704\uce58\ub97c \uc815\ud574 \uc8fc\uc138\uc694. \uc9c0\ub3c4\ub97c \ub204\ub974\uac70\ub098 '\uc9c0\uae08 \ub0b4 \uc704\uce58\ub85c \uc815\ud558\uae30'\ub97c \ub204\ub974\uc138\uc694.");
         bad = true;
       }
       if (bad) return;
@@ -1858,10 +2484,12 @@
       })
         .then(function (data) {
           state.farm = data.farm;
+          state.visits = [];
+          ensureVisits();
           setStage(1);
-          addUpdate("Field registered as " + data.farm.farm_id + ".");
+          addUpdate("논을 등록했습니다. 논 번호 " + data.farm.farm_id);
           save();
-          toast("Field saved");
+          toast("논을 저장했습니다. 방문 날짜도 달력에 넣었어요.");
           go("eligibility");
         })
         .catch(function (err) { showError($("#fm-loc-err"), err.message); });
@@ -1876,7 +2504,7 @@
       ELIGIBILITY_QUESTIONS.forEach(function (q) {
         if (!eligAnswers[q.id]) {
           var node = $('#elig-questions .err[data-for="' + q.id + '"]');
-          showError(node, "Please answer this.");
+          showError(node, "이 질문에 답해 주세요.");
           if (!missing) missing = node;
         }
       });
@@ -1889,7 +2517,7 @@
         .then(function (data) {
           state.eligibility = data;
           if (data.status !== "blocked") setStage(2);
-          addUpdate("Eligibility review: " + data.headline.toLowerCase() + ".");
+          addUpdate("참여 확인 결과: " + data.headline);
           save();
           go("eligibility-result");
         })
@@ -1914,9 +2542,9 @@
       if (state.trainingIndex >= TRAINING.length - 1) {
         state.trainingDone = true;
         setStage(3);
-        addUpdate("Training completed.");
+        addUpdate("안내를 다 읽으셨습니다.");
         save();
-        toast("Training complete");
+        toast("안내를 다 읽으셨습니다");
         go("dashboard");
         return;
       }
@@ -1933,19 +2561,19 @@
         if (!file) return;
 
         if (!/^image\//.test(file.type)) {
-          toast("That is not an image. Use a photo.");
+          toast("사진 파일이 아닙니다. 사진을 골라 주세요.");
           input.value = "";
           return;
         }
         if (file.size > 8 * 1024 * 1024) {
-          toast("That photo is too large. Keep it under 8 MB.");
+          toast("사진이 너무 큽니다. 8MB보다 작게 해 주세요.");
           input.value = "";
           return;
         }
 
         var label = $(".file-btn span", slot);
         var prev = label.textContent;
-        label.textContent = "Uploading\u2026";
+        label.textContent = "올리는 중\u2026";
         slot.classList.add("is-busy");
 
         apiUpload(file, slot.dataset.slot)
@@ -1963,7 +2591,7 @@
             restorePhotoSlot(slot, entry);
             if (slot.closest('[data-screen="evidence"]')) updateEvidenceProgress();
             if (data.is_duplicate) {
-              toast("This is the same photo as one sent before.");
+              toast("전에 보낸 사진과 같은 사진입니다.");
             }
           })
           .catch(function (err) {
@@ -1994,7 +2622,7 @@
         state.draft.gps = { lat: lat, lng: lng, accuracy: acc };
         save();
         $("#ev-gps-status").textContent =
-          "Location recorded, accurate to about " + Math.round(acc) + " m.";
+          "위치를 기록했습니다 (오차 약 " + Math.round(acc) + "m).";
         $("#ev-gps-tick").hidden = false;
         updateEvidenceProgress();
       });
@@ -2004,14 +2632,14 @@
       var lat = parseFloat($("#ev-lat").value);
       var lng = parseFloat($("#ev-lng").value);
       if (isNaN(lat) || isNaN(lng)) {
-        toast("Enter both numbers.");
+        toast("두 숫자를 모두 넣어 주세요.");
         return;
       }
       if (!state.draft) state.draft = blankDraft();
       state.draft.gps = { lat: lat, lng: lng, accuracy: null };
       save();
       $("#ev-gps-status").textContent =
-        "Location set by hand: " + lat.toFixed(4) + ", " + lng.toFixed(4);
+        "직접 넣은 위치: " + lat.toFixed(4) + ", " + lng.toFixed(4);
       $("#ev-gps-tick").hidden = false;
       updateEvidenceProgress();
     });
@@ -2025,12 +2653,12 @@
       var char = parseFloat($("#ev-biochar").value);
 
       if (isNaN(straw) || isNaN(char)) {
-        showError($("#ev-err"), "Enter both weights before checking.");
+        showError($("#ev-err"), "볏짚과 숯 무게를 모두 넣어 주세요.");
         return;
       }
 
       var btn = $("#btn-ev-submit");
-      busy(btn, true, "Checking\u2026");
+      busy(btn, true, "확인 중\u2026");
 
       api("/api/check-evidence", {
         photos: d.photos,
@@ -2055,14 +2683,14 @@
       var slot = $('[data-screen="more-evidence"] .photo-slot');
       clearError($("#me-err"));
       if (!slot.dataset.uploadedId) {
-        showError($("#me-err"), "Add the photo the verifier asked for.");
+        showError($("#me-err"), "검증기관이 요청한 사진을 올려 주세요.");
         return;
       }
       state.moreInfoDone = true;
       state.verifyStep = VERIFY_STEPS.length - 1;
-      addUpdate("Extra photo sent to the verifier.");
+      addUpdate("추가 사진을 검증기관에 보냈습니다.");
       save();
-      toast("Sent to the verifier");
+      toast("검증기관에 보냈습니다");
       go("verification");
     });
 
@@ -2075,7 +2703,11 @@
 
     /* --- payment --- */
     $("#btn-next-season").addEventListener("click", function () {
+      if (state.season) {
+        state.history.push({ season: state.seasonNumber, credits: state.season.credits_now });
+      }
       state.seasonNumber += 1;
+      state.visits = [];
       state.stage = 3;
       state.batches = [];
       state.draft = blankDraft();
@@ -2084,9 +2716,11 @@
       state.moreInfoDone = false;
       state.season = null;
       state.advance = null;
-      addUpdate("Joined rice season " + state.seasonNumber + ".");
+      addUpdate(seasonYear(state.seasonNumber) + "년 농사에 참여했습니다.");
+      state.farm.registered_at = new Date().toISOString();
+      ensureVisits();
       save();
-      toast("You are in for the next season");
+      toast("내년에도 함께합니다");
       go("dashboard");
     });
 
@@ -2101,10 +2735,62 @@
       if (e.target === this) this.hidden = true;
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !$("#advance-modal").hidden) {
-        $("#advance-modal").hidden = true;
+      if (e.key !== "Escape") return;
+      if (!$("#advance-modal").hidden) $("#advance-modal").hidden = true;
+      if (!$("#chat").hidden) closeChat();
+    });
+
+    /* --- accessibility bar --- */
+    applyPrefs();
+    $("#btn-bigtext").addEventListener("click", function () {
+      prefs.big = !prefs.big;
+      savePrefs();
+      applyPrefs();
+      if (currentScreen === "dashboard") renderCreditGraph();
+      toast(prefs.big ? "글씨를 크게 했습니다" : "글씨를 보통으로 했습니다");
+    });
+    $("#btn-speak").addEventListener("click", function () {
+      prefs.speak = !prefs.speak;
+      savePrefs();
+      applyPrefs();
+      if (prefs.speak) {
+        speakScreen();
+      } else {
+        stopSpeaking();
+        toast("소리 안내를 껐습니다");
       }
     });
+    if (speechSupported()) {
+      pickVoice();
+      window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    /* --- chatbot --- */
+    $("#btn-chat-open").addEventListener("click", openChat);
+    $("#btn-chat-close").addEventListener("click", closeChat);
+    $("#chat").addEventListener("click", function (e) {
+      if (e.target === this) closeChat();
+    });
+    $("#chat-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      sendChat($("#chat-input").value);
+    });
+    if (Recognition) {
+      $("#btn-chat-mic").hidden = false;
+      $("#btn-chat-mic").addEventListener("click", listenOnce);
+    }
+
+    /* --- calendar --- */
+    $("#cal-prev").addEventListener("click", function () {
+      calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1);
+      drawCalendar();
+    });
+    $("#cal-next").addEventListener("click", function () {
+      calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1);
+      drawCalendar();
+    });
+
+    ensureVisits();
 
     /* --- routing --- */
     window.addEventListener("hashchange", route);

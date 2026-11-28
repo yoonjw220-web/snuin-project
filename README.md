@@ -1,6 +1,7 @@
-# CarbonBridge — prototype
+# CarbonBridge — prototype (Korea)
 
-Rice straw biochar carbon removal platform for smallholder farmers in Vietnam (Mekong Delta).
+볏짚 바이오차 탄소제거 플랫폼. 대상: 국내 소농(고령 농가 포함), 1차 진입 후보 김제시.
+화면은 한국어, 고령 농가 기준(큰 글씨, 소리 안내, 물어보기, 방문 달력, 누적 크레딧 그래프).
 
 ## Run
 
@@ -11,64 +12,48 @@ python app.py
 
 Open http://127.0.0.1:5000
 
-## Walk through it in this order
+## 계산 기준 (사업계획서 3-1과 동일)
 
-1. **Landing** → "See what your field could earn"
-2. **Estimator** — enter `1.0` hectares, choose "I burn it in the field", 2 seasons
-3. **Estimate result** — 5,000,000–7,100,000 ₫. Open both disclosure panels
-4. **Signup** — any name, any number (no format is enforced), OTP `123456`
-5. **Consent** → tick and continue
-6. **Farm registration** — name the field, `1.0` hectares, tap the map or use
-   your location. Try the "Exact boundary" tab and tap 4 corners — the
-   area is calculated from the polygon
-7. **Eligibility** — answer all seven. To see a block, answer "Yes" to
-   "already in another carbon project"
-8. **Dashboard** — note the 8-stage bar and the single Next Action card
-9. **Training** — eight cards, then finish
-10. **Evidence** — upload three photos, enter `400` / `110` kg, share location
-11. **Quality check** — Submission ready. Then go back and try `400` / `350`
-    to see the mass-balance check reject it, or re-upload the *same* photo
-    twice to trigger duplicate detection
-12. Save the batch, record a second, then **Submit for verification**
-13. Step through verification. At "Additional information requested" the
-    Next Action card changes — upload the extra photo
-14. **Credits issued** — 80/20 split shown explicitly
-15. **Sale** → **Payment**. Before payment, try "I need part of this now"
-    on the dashboard to take an advance
-16. **Join the next rice season** resets the season but keeps the field
+| 단계 | 값 | 비고 |
+|---|---|---|
+| 볏짚 | 1ha당 5톤, 연 1작 | |
+| 바이오차 수율 | 30% | |
+| 탄소 고정 | 바이오차 1톤당 1.5 tCO2e | 문헌 하한 |
+| N₂O 차감 | 0% | **미확정** — 화면에도 "아직 정하지 않음"으로 표시 |
+| 영속성 버퍼 | 20% 차감, 판매하지 않음 | **자체 설정한 보수적 가정** |
+| 결과 | 1ha당 1.80 tCO2e | |
+| 가격 | 1만 / 5만 / 21만 원/톤 시나리오, 흐름 기준은 21만 | |
+| 농가 배분 | 65% | |
 
-## What genuinely runs vs what is mocked
+상수는 모두 `app.py` SECTION 1에 있습니다.
 
-**Real, not simulated:**
-- SHA-256 photo hashing for duplicate detection
-- Haversine distance between batch GPS and the registered field
-- Mass-balance validation (biochar cannot exceed straw; yield range checked)
-- Polygon area from map taps (shoelace on a local projection)
-- All carbon arithmetic, from straw tonnage through to farmer payment
-- Form validation, error handling, progress persistence
+## 시연 순서
 
-**Mocked, and labelled as such in the UI:**
-- OTP delivery (code is always 123456; any number is accepted)
-- Satellite fire-detection cross-check
-- The external verifier and the corporate buyer
-- Registry serial numbers
-- Bank transfer
+1. 처음 화면 → "내 논은 얼마 받을 수 있나 보기"
+2. 면적 `2630` 평, "논에서 태움" → 약 18.8만~23.5만 원, 가격 시나리오 3개
+3. 가입: 아무 이름·번호, 인증번호 `123456` → 동의
+4. 논 등록: 이름, "지금 내 위치로 정하기" 또는 지도 클릭 → 방문 일정 자동 생성
+5. 참여 확인 7문항 ("소 먹이로 팔았음"을 고르면 리키지 안내)
+6. 안내 카드 8장 → 처음 화면 (다음 방문 카드, 누적 크레딧 그래프)
+7. 작업 기록: 사진 3장, `1000` / `300` kg, 위치 → 사전 점검 → 저장
+8. "방문 달력 보기" → 날짜 누르기, 빈 날 방문 요청
+9. 아래 "물어보기" → 빠른 질문 버튼 / 직접 입력 / 마이크(지원 브라우저)
+10. 검증 신청 → 추가 사진 → 크레딧 발행(80/20) → 판매 → 입금 → 내년 참여
 
-## Role boundary
+화면 아래 고정 버튼: **글씨 크게**(전체 1.3배), **소리로 듣기**(켜 두면 화면이 바뀔 때마다 읽어 줌), **물어보기**.
 
-CarbonBridge is a project developer and MRV support platform. It does not
-verify, approve, or certify emission reductions. Every quality check in
-this prototype is a pre-submission completeness check. The words
-"approved", "certified", "officially verified" and "guaranteed" are
-deliberately absent from the quality-check path.
+## 실제로 돌아가는 것 vs mock
 
-## To take further
+**실제:** SHA-256 사진 중복 검사, GPS–논 거리 계산, 질량 균형 검사, 지도 경계 면적 계산,
+모든 탄소·금액 계산, 브라우저 내장 음성 읽기(Web Speech API, 무료·키 없음),
+규칙 기반 질문 응답(`/api/chat`), 방문 달력 저장(localStorage).
 
-- Group multiple farms into one project — the credit maths only becomes
-  viable at aggregate scale, and stratified sampling needs it
-- Replace the mock satellite check with a real fire-detection API
-- Kiln temperature logging, so biochar stability can be evidenced rather
-  than assumed
-- Vietnamese, offline-first sync, and SMS fallback for farmers
-  without a smartphone
-- A separate corporate portal — this app is farmer-facing only
+**mock (화면에 표시):** 인증 문자, 위성 소각 탐지("개념 검증용 구현"), 검증기관·구매 기업,
+등록부 일련번호, 송금, 방문 날짜(등록일 기준 자동 생성), 담당자 전화번호.
+
+챗봇은 AI가 아니라 정해진 질문에 정해진 답을 주는 방식이며, 화면에도 그렇게 적혀 있습니다.
+
+## 역할 경계
+
+CarbonBridge는 사업 개발·MRV 지원 플랫폼입니다. 감축량을 검증·승인·인증하지 않습니다.
+모든 점검은 제출 전 완전성 점검이며, 최종 판단은 독립 검증기관과 등록부가 합니다.

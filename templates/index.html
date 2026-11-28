@@ -1,27 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CarbonBridge — Turn rice straw into income</title>
-<meta name="description" content="CarbonBridge helps smallholder rice farmers in India turn straw into biochar and earn income from independently verified carbon removal.">
-<!-- Prototype fallback: Plus Jakarta Sans is loaded from Google Fonts when online. -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<title>CarbonBridge — 볏짚이 돈이 됩니다</title>
+<meta name="description" content="볏짚을 태우지 않고 숯(바이오차)으로 만들어 논에 돌려놓으면, 탄소 크레딧 판매 수익을 농가에 나눠 드립니다.">
+<!-- Pretendard (Korean UI font, SIL OFL) from jsDelivr; system Korean fonts as fallback. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
 
-<a class="skip-link" href="#main">Skip to main content</a>
+<a class="skip-link" href="#main">본문으로 바로 가기</a>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <header class="appbar" id="appbar" hidden>
-  <button class="appbar-back" id="btn-back" type="button" aria-label="Go back">
+  <button class="appbar-back" id="btn-back" type="button" aria-label="뒤로 가기">
     <span aria-hidden="true">&#8592;</span>
   </button>
   <span class="appbar-title" id="appbar-title">CarbonBridge</span>
-  <button class="appbar-home" id="btn-home" type="button">Home</button>
+  <button class="appbar-home" id="btn-home" type="button">처음으로</button>
   <div class="cb-prog" id="cb-prog" hidden aria-hidden="true"><i></i></div>
 </header>
 
@@ -41,11 +40,10 @@
       <span class="brand-name">CarbonBridge</span>
     </div>
 
-    <h1 class="hero-title">Your rice straw is worth money.</h1>
+    <h1 class="hero-title">볏짚이 돈이 됩니다.</h1>
     <p class="hero-sub">
-      Instead of burning straw after harvest, turn it into biochar and put it
-      back in your soil. The carbon stays locked in the ground, and companies
-      pay for that.
+      볏짚을 태우지 말고 숯(바이오차)으로 만들어 논에 돌려놓으세요.
+      숯 속 탄소가 땅에 오래 남고, 기업이 그 값을 냅니다.
     </p>
 
     <div class="hero-figure" aria-hidden="true">
@@ -55,8 +53,8 @@
             <path d="M16.5 3.5c1.8 5-1.6 7.2-1.6 10.1 0 1.7 1.1 2.8 2.4 2.8 1.8 0 2.9-1.8 2.3-4.1 4.7 3.1 6.3 6.9 6.3 10.2 0 4.3-3.5 7.4-9.7 7.4s-10-3.3-10-8.2c0-4.8 3.4-9 10.3-18.2Z"/>
             <path d="M15.8 26.1c-2.5 0-4-1.5-4-3.8 0-2 1.5-4.2 4.3-6.7-.4 2.2.7 3.5 2.2 3.5 1.2 0 2.1-.8 2.1-2.1 1.4 1.7 2.1 3.4 2.1 5.1 0 2.4-2.2 4-6.7 4Z" fill="#FDE68A"/>
           </svg>
-          <span class="hf-label">Burned</span>
-          <span class="hf-note">Carbon lost to the air</span>
+          <span class="hf-label">태우면</span>
+          <span class="hf-note">탄소가 공기로 날아감</span>
         </div>
       </div>
       <div class="hf-arrow">&#8594;</div>
@@ -67,42 +65,42 @@
             <path d="m8 22 4-5 5 3-2 6Zm10 3 3-8 6 3-1 7Zm10-1 2-6 5 2-2 5Z" fill="#374151"/>
             <path d="m12 20 2-2m9 3 2-2m6 3 2-2" stroke="#6B7280" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
-          <span class="hf-label">Biochar</span>
-          <span class="hf-note">Carbon held for centuries</span>
+          <span class="hf-label">숯으로 만들면</span>
+          <span class="hf-note">탄소가 수백 년 땅에 남음</span>
         </div>
       </div>
     </div>
 
     <button class="btn btn-primary btn-block" data-go="estimator">
-      See what your field could earn
+      내 논은 얼마 받을 수 있나 보기
     </button>
-    <p class="hero-foot">Takes one minute. No account needed.</p>
+    <p class="hero-foot">1분이면 됩니다. 가입하지 않아도 됩니다.</p>
 
     <div class="landing-points">
       <div class="lp">
         <span class="lp-num">1</span>
         <div>
-          <strong>Nothing to pay, ever</strong>
-          <p>No joining fee. No cost for the kiln, the verification or the registry.</p>
+          <strong>농가가 내는 돈은 없습니다</strong>
+          <p>가입비, 볏짚 수거, 숯 만들기, 검증 비용 모두 무료입니다.</p>
         </div>
       </div>
       <div class="lp">
         <span class="lp-num">2</span>
         <div>
-          <strong>Money before the credits sell</strong>
-          <p>Take part of your payment early if you need it for the next planting.</p>
+          <strong>필요하면 미리 받으실 수 있어요</strong>
+          <p>크레딧이 팔리기 전에 일부를 먼저 받아 영농비에 쓰실 수 있습니다.</p>
         </div>
       </div>
       <div class="lp">
         <span class="lp-num">3</span>
         <div>
-          <strong>Checked by someone independent</strong>
-          <p>CarbonBridge prepares the paperwork. An independent verifier decides.</p>
+          <strong>독립 검증기관이 확인합니다</strong>
+          <p>CarbonBridge는 서류를 준비합니다. 인정 여부는 독립 검증기관이 정합니다.</p>
         </div>
       </div>
     </div>
 
-    <button class="linkbtn" data-go="terms">Read the fees and terms</button>
+    <button class="linkbtn" data-go="terms">비용과 약관 보기</button>
   </div>
 </section>
 
@@ -112,55 +110,46 @@
 <section class="screen" data-screen="estimator" hidden>
   <div class="wrap">
     <div class="cb-step">
-      <div class="cb-step-row"><span class="cb-step-n">Step 1 of 4</span><span class="cb-step-name">Estimate</span></div>
-      <div class="cb-step-track" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="4" aria-label="Signup progress"><div class="cb-step-fill" style="width:25%"></div></div>
+      <div class="cb-step-row"><span class="cb-step-n">4단계 중 1단계</span><span class="cb-step-name">예상 금액</span></div>
+      <div class="cb-step-track" role="progressbar" aria-valuenow="1" aria-valuemin="1" aria-valuemax="4" aria-label="가입 진행"><div class="cb-step-fill" style="width:25%"></div></div>
     </div>
-    <h1 class="screen-title">Three questions</h1>
-    <p class="screen-sub">This gives you a first estimate of what your field could earn each year.</p>
+    <h1 class="screen-title">두 가지만 알려 주세요</h1>
+    <p class="screen-sub">한 해에 얼마쯤 받으실 수 있는지 먼저 계산해 드립니다.</p>
 
     <form id="form-estimate" novalidate>
       <div class="field">
-        <label class="label" for="est-size">How big is your field?</label>
-        <p class="cb-hint">Enter the area you plan to enrol. You can change the unit below.</p>
+        <label class="label" for="est-size">논이 얼마나 넓은가요?</label>
+        <p class="cb-hint">먼저 단위를 고르고 숫자를 넣어 주세요.</p>
+        <div class="cb-unit" role="group" aria-label="면적 단위">
+          <button type="button" data-unit="pyeong" aria-pressed="true">평</button>
+          <button type="button" data-unit="majigi" aria-pressed="false">마지기</button>
+          <button type="button" data-unit="ha" aria-pressed="false">ha</button>
+        </div>
         <div class="input-suffix">
           <input class="input" id="est-size" name="farm_size" type="number"
-                 inputmode="decimal" step="0.1" min="0.05" max="500"
-                 placeholder="1.0" autocomplete="off" required
-                 aria-describedby="est-size-err">
-          <span class="suffix" id="est-unit-label">ha</span>
+                 inputmode="decimal" step="any" min="0"
+                 placeholder="2600" autocomplete="off" required
+                 aria-describedby="est-size-err est-unit-note">
+          <span class="suffix" id="est-unit-label">평</span>
         </div>
-        <div class="cb-unit" role="group" aria-label="Area unit">
-          <button type="button" data-unit="ha" aria-pressed="true">Hecta (ha)</button>
-          <button type="button" data-unit="cong" aria-pressed="false">Công (1.000 m²)</button>
-        </div>
-        <p class="cb-unit-note" id="est-unit-note" hidden>1 công = 0,1 ha</p>
+        <p class="cb-unit-note" id="est-unit-note">1마지기는 200평으로 계산합니다. 1ha는 약 3,025평입니다.</p>
         <p class="err" id="est-size-err" role="alert" hidden></p>
       </div>
 
       <fieldset class="field">
-        <legend class="label">What happens to your straw today?</legend>
-        <p class="cb-hint">Select the primary method used in your last harvest.</p>
+        <legend class="label">지금 볏짚은 어떻게 하시나요?</legend>
+        <p class="cb-hint">작년 가을에 가장 많이 한 방법을 골라 주세요.</p>
         <div class="choices" id="est-practice" role="radiogroup"
              aria-describedby="est-practice-err"></div>
         <p class="err" id="est-practice-err" role="alert" hidden></p>
       </fieldset>
 
-      <fieldset class="field">
-        <legend class="label">How many rice seasons each year?</legend>
-        <p class="cb-hint">Count only seasons where you harvest rice and produce straw.</p>
-        <div class="segmented" id="est-seasons" role="radiogroup">
-          <button type="button" class="seg" data-value="1" role="radio" aria-checked="false">1</button>
-          <button type="button" class="seg is-on" data-value="2" role="radio" aria-checked="true">2</button>
-          <button type="button" class="seg" data-value="3" role="radio" aria-checked="false">3</button>
-        </div>
-      </fieldset>
-
       <button class="btn btn-primary btn-block" type="submit" id="btn-estimate">
-        Calculate my estimated income
+        예상 금액 계산하기
       </button>
       <div class="cb-formfoot">
-        <p><span class="cb-foot-key">Units:</span> 1 công = 1.000 m² = 0,1 ha. Amounts are shown in Vietnamese đồng (₫).</p>
-        <p><span class="cb-foot-key">Note:</span> This is an indicative range, not an offer. Final payment depends on verified straw deliveries and the credit price at issuance.</p>
+        <p><span class="cb-foot-key">기준:</span> 벼는 한 해 1번(1작) 재배로 계산합니다. 금액은 원 단위입니다.</p>
+        <p><span class="cb-foot-key">참고:</span> 대략적인 범위이며 약속된 금액이 아닙니다. 실제 금액은 검증된 양과 크레딧 가격에 따라 달라집니다.</p>
       </div>
     </form>
   </div>
@@ -171,35 +160,50 @@
      ================================================================== -->
 <section class="screen" data-screen="estimate-result" hidden>
   <div class="wrap">
-    <span class="stage-tag" id="er-stage">AI estimate</span>
+    <span class="stage-tag" id="er-stage">첫 예상치</span>
+    <h1 class="screen-title sr-only">예상 결과</h1>
     <p class="screen-sub" id="er-stage-note"></p>
 
     <div class="money-card">
-      <span class="money-label">You could earn this season</span>
+      <span class="money-label">한 해에 받으실 수 있는 돈</span>
       <span class="money-value" id="er-income"></span>
-      <span class="money-note">Estimate · not a guaranteed payment</span>
+      <span class="money-note">예상치 · 확정 금액이 아닙니다</span>
     </div>
+
+    <div class="callout callout-warn" id="er-minimum-box" hidden>
+      <p id="er-minimum-note"></p>
+    </div>
+
+    <div class="cb-chain" id="er-chain" aria-label="계산 흐름"></div>
+
+    <section class="amount-explainer" aria-labelledby="er-scen-title">
+      <div class="amount-explainer-head">
+        <h2 id="er-scen-title">크레딧 가격에 따라 달라집니다</h2>
+        <p>크레딧 가격은 정해져 있지 않습니다. 세 가지 경우로 보여 드립니다.</p>
+      </div>
+      <ul class="allocation-list" id="er-scenarios"></ul>
+    </section>
 
     <section class="amount-explainer" aria-labelledby="er-share-title">
       <div class="amount-explainer-head">
-        <h2 id="er-share-title">Where the credit sale goes</h2>
-        <p>This share is visible before you join. You are never asked to pay these costs directly.</p>
+        <h2 id="er-share-title">판매 금액은 이렇게 나뉩니다</h2>
+        <p>가입 전에 미리 알려 드립니다. 이 비용을 농가에 따로 청구하지 않습니다.</p>
       </div>
       <ul class="allocation-list" id="er-split"></ul>
     </section>
 
     <div class="callout callout-warn">
-      <strong>This is an estimate, not a promise.</strong>
+      <strong>약속된 금액이 아니라 예상치입니다.</strong>
       <p id="er-disclaimer"></p>
     </div>
 
     <div class="stat-row">
       <div class="stat">
-        <span class="stat-label">Carbon removed each year</span>
+        <span class="stat-label">한 해 줄이는 탄소</span>
         <span class="stat-value" id="er-tonnes"></span>
       </div>
       <div class="stat">
-        <span class="stat-label">Confidence in this estimate</span>
+        <span class="stat-label">예상 신뢰도</span>
         <span class="stat-value" id="er-confidence"></span>
       </div>
     </div>
@@ -208,39 +212,30 @@
       <p id="er-practice-note"></p>
     </div>
 
-    <div class="callout callout-warn" id="er-minimum-box" hidden>
-      <p id="er-minimum-note"></p>
-    </div>
-
-    <div class="cb-chain" id="er-chain" aria-label="Estimate chain"></div>
-
     <details class="disclose">
-      <summary>How we worked this out</summary>
+      <summary>어떻게 계산했나요?</summary>
       <ul class="tick-list" id="er-assumptions"></ul>
     </details>
 
     <details class="disclose">
-      <summary>What the full system will use</summary>
+      <summary>나중에 더 정확해지는 방법</summary>
       <p class="small">
-        Today this estimate uses only the three answers you gave. Once your
-        field is registered, the model also draws on data we look up for you:
+        지금은 알려 주신 두 가지만으로 계산했습니다. 논을 등록하시면 아래 자료도
+        자동으로 찾아서 씁니다. <strong>[개념 검증용 구현]</strong> 지금 시연판은 이
+        자료를 실제로 불러오지 않습니다.
       </p>
       <ul class="chip-list" id="er-features"></ul>
-      <p class="small">
-        Each of the three stages below is a different number. They are never
-        mixed up.
-      </p>
       <ol class="stage-list">
-        <li><strong>AI estimate</strong> — before you register, from three answers.</li>
-        <li><strong>Updated project estimate</strong> — after your field location and details are known.</li>
-        <li><strong>Final verified result</strong> — decided by an independent verifier and the registry.</li>
+        <li><strong>첫 예상치</strong> — 가입 전, 두 가지 답으로 계산</li>
+        <li><strong>사업 예상치</strong> — 논 위치와 정보가 들어온 뒤</li>
+        <li><strong>최종 검증 결과</strong> — 독립 검증기관과 등록부가 결정</li>
       </ol>
     </details>
 
     <button class="btn btn-primary btn-block" data-go="signup">
-      Get a more accurate estimate
+      참여 신청하기
     </button>
-    <button class="linkbtn" data-go="estimator">Change my answers</button>
+    <button class="linkbtn" data-go="estimator">답 바꾸기</button>
   </div>
 </section>
 
@@ -250,15 +245,15 @@
 <section class="screen" data-screen="signup" hidden>
   <div class="wrap">
     <div class="cb-step">
-      <div class="cb-step-row"><span class="cb-step-n">Step 2 of 4</span><span class="cb-step-name">Your details</span></div>
-      <div class="cb-step-track" role="progressbar" aria-valuenow="2" aria-valuemin="1" aria-valuemax="4" aria-label="Signup progress"><div class="cb-step-fill" style="width:50%"></div></div>
+      <div class="cb-step-row"><span class="cb-step-n">4단계 중 2단계</span><span class="cb-step-name">본인 확인</span></div>
+      <div class="cb-step-track" role="progressbar" aria-valuenow="2" aria-valuemin="1" aria-valuemax="4" aria-label="가입 진행"><div class="cb-step-fill" style="width:50%"></div></div>
     </div>
-    <h1 class="screen-title">Your phone number</h1>
-    <p class="screen-sub">No email, no password. Just your number.</p>
+    <h1 class="screen-title">성함과 전화번호</h1>
+    <p class="screen-sub">이메일이나 비밀번호는 필요 없습니다. 이장님이나 가족이 대신 입력하셔도 됩니다.</p>
 
     <form id="form-signup" novalidate>
       <div class="field">
-        <label class="label" for="su-name">Your name</label>
+        <label class="label" for="su-name">성함</label>
         <input class="input" id="su-name" type="text" autocomplete="name"
                placeholder="{{ demo.farmer_name }}" required
                aria-describedby="su-name-err">
@@ -266,34 +261,33 @@
       </div>
 
       <div class="field">
-        <label class="label" for="su-mobile">Mobile number</label>
+        <label class="label" for="su-mobile">휴대폰 번호</label>
         <input class="input" id="su-mobile" type="tel" inputmode="tel"
-               autocomplete="tel" placeholder="091 234 5678" required
+               autocomplete="tel" placeholder="{{ demo.mobile }}" required
                aria-describedby="su-mobile-err su-mobile-hint">
-        <p class="hint" id="su-mobile-hint">9–10 digits, without +84</p>
+        <p class="hint" id="su-mobile-hint">숫자만 넣으셔도 됩니다.</p>
         <p class="err" id="su-mobile-err" role="alert" hidden></p>
       </div>
 
       <button class="btn btn-primary btn-block" type="submit" id="btn-send-otp">
-        Send code
+        인증번호 받기
       </button>
     </form>
 
     <div id="otp-block" hidden>
       <hr class="rule">
       <div class="field">
-        <label class="label" for="su-otp">Enter the 6-digit code</label>
+        <label class="label" for="su-otp">문자로 받은 숫자 6자리</label>
         <input class="input input-otp" id="su-otp" type="text"
                inputmode="numeric" maxlength="6" placeholder="000000"
                autocomplete="one-time-code" aria-describedby="su-otp-err su-otp-hint">
         <p class="hint" id="su-otp-hint">
-          Demo code: <strong>{{ demo.otp_code }}</strong> — this prototype does
-          not send a real message.
+          시연용 번호: <strong>{{ demo.otp_code }}</strong> — 실제 문자는 가지 않습니다.
         </p>
         <p class="err" id="su-otp-err" role="alert" hidden></p>
       </div>
       <button class="btn btn-primary btn-block" type="button" id="btn-verify-otp">
-        Verify and continue
+        확인하고 다음으로
       </button>
     </div>
   </div>
@@ -305,48 +299,45 @@
 <section class="screen" data-screen="consent" hidden>
   <div class="wrap">
     <div class="cb-step">
-      <div class="cb-step-row"><span class="cb-step-n">Step 3 of 4</span><span class="cb-step-name">Consent</span></div>
-      <div class="cb-step-track" role="progressbar" aria-valuenow="3" aria-valuemin="1" aria-valuemax="4" aria-label="Signup progress"><div class="cb-step-fill" style="width:75%"></div></div>
+      <div class="cb-step-row"><span class="cb-step-n">4단계 중 3단계</span><span class="cb-step-name">정보 동의</span></div>
+      <div class="cb-step-track" role="progressbar" aria-valuenow="3" aria-valuemin="1" aria-valuemax="4" aria-label="가입 진행"><div class="cb-step-fill" style="width:75%"></div></div>
     </div>
-    <h1 class="screen-title">Before we go further</h1>
+    <h1 class="screen-title">이런 정보를 받습니다</h1>
     <p class="screen-sub">
-      You decide what you share. You can withdraw at any time, and your field
-      leaves the project without penalty.
+      언제든 그만두실 수 있고, 그만두셔도 불이익은 없습니다.
     </p>
 
     <div class="consent-list">
       <div class="consent-item">
-        <strong>Where your field is</strong>
-        <p>So your batches can be matched to the right field, and so the same
-           field is not entered into two projects.</p>
+        <strong>논 위치</strong>
+        <p>작업 기록을 맞는 논과 짝지어 보고, 같은 논이 두 사업에 겹치지 않게 합니다.</p>
       </div>
       <div class="consent-item">
-        <strong>Photos you take</strong>
-        <p>These are the evidence an independent verifier looks at. Without
-           them, no credits can be issued.</p>
+        <strong>찍으신 사진</strong>
+        <p>독립 검증기관이 보는 증거입니다. 사진이 없으면 크레딧이 나오지 않습니다.</p>
       </div>
       <div class="consent-item">
-        <strong>Weights you record</strong>
-        <p>How much straw went in and how much biochar came out.</p>
+        <strong>무게 기록</strong>
+        <p>넣은 볏짚 무게와 나온 숯 무게입니다.</p>
       </div>
     </div>
 
     <div class="callout">
-      <strong>Who sees it</strong>
-      <p>CarbonBridge staff, the independent verifier reviewing your project,
-         and the carbon registry. It is not sold to anyone, and buyers see
-         only totals, never your name or your photos.</p>
+      <strong>누가 보나요</strong>
+      <p>CarbonBridge 직원, 검증을 맡은 독립 검증기관, 탄소 등록부만 봅니다.
+         다른 곳에 팔지 않습니다. 크레딧을 사는 기업은 합계만 보고, 성함이나
+         사진은 보지 못합니다.</p>
     </div>
 
     <label class="check">
       <input type="checkbox" id="consent-check">
-      <span>I understand and agree to share this information.</span>
+      <span>내용을 이해했고 정보 제공에 동의합니다.</span>
     </label>
 
     <button class="btn btn-primary btn-block" id="btn-consent" disabled>
-      Continue
+      다음
     </button>
-    <button class="linkbtn" data-go="terms">Read the full terms and fees</button>
+    <button class="linkbtn" data-go="terms">약관과 비용 전체 보기</button>
   </div>
 </section>
 
@@ -356,90 +347,93 @@
 <section class="screen" data-screen="farm" hidden>
   <div class="wrap">
     <div class="cb-step">
-      <div class="cb-step-row"><span class="cb-step-n">Step 4 of 4</span><span class="cb-step-name">Farm details</span></div>
-      <div class="cb-step-track" role="progressbar" aria-valuenow="4" aria-valuemin="1" aria-valuemax="4" aria-label="Signup progress"><div class="cb-step-fill" style="width:100%"></div></div>
+      <div class="cb-step-row"><span class="cb-step-n">4단계 중 4단계</span><span class="cb-step-name">논 등록</span></div>
+      <div class="cb-step-track" role="progressbar" aria-valuenow="4" aria-valuemin="1" aria-valuemax="4" aria-label="가입 진행"><div class="cb-step-fill" style="width:100%"></div></div>
     </div>
-    <h1 class="screen-title">Register your field</h1>
-    <p class="screen-sub">Start with a quick registration. You can draw the exact boundary later.</p>
+    <h1 class="screen-title">논 등록하기</h1>
+    <p class="screen-sub">간단히 먼저 등록하세요. 정확한 경계는 나중에 담당자와 함께 그려도 됩니다.</p>
 
     <div class="tabs" role="tablist">
-      <button class="tab is-on" role="tab" data-tab="quick" aria-selected="true">Quick</button>
-      <button class="tab" role="tab" data-tab="precise" aria-selected="false">Exact boundary</button>
+      <button class="tab is-on" role="tab" data-tab="quick" aria-selected="true">간단 등록</button>
+      <button class="tab" role="tab" data-tab="precise" aria-selected="false">경계 그리기</button>
     </div>
 
     <form id="form-farm" novalidate>
       <div class="field">
-        <label class="label" for="fm-name">Field name</label>
+        <label class="label" for="fm-name">논 이름</label>
         <input class="input" id="fm-name" type="text"
                placeholder="{{ demo.field_name }}" required
                aria-describedby="fm-name-err">
-        <p class="hint">Any name you will recognise.</p>
+        <p class="hint">알아보기 쉬운 이름이면 됩니다.</p>
         <p class="err" id="fm-name-err" role="alert" hidden></p>
       </div>
 
       <div class="field">
-        <label class="label" for="fm-size">Field size</label>
+        <label class="label" for="fm-size">논 면적</label>
         <div class="input-suffix">
           <input class="input" id="fm-size" type="number" inputmode="decimal"
-                 step="0.1" min="0.05" max="500" placeholder="1.0" required
+                 step="any" min="0" placeholder="2600" required
                  aria-describedby="fm-size-err">
-          <span class="suffix" id="fm-unit-label">ha</span>
+          <span class="suffix" id="fm-unit-label">평</span>
         </div>
         <p class="err" id="fm-size-err" role="alert" hidden></p>
       </div>
 
       <fieldset class="field">
-        <legend class="label">Do you own this land?</legend>
+        <legend class="label">본인 땅인가요?</legend>
         <div class="segmented" id="fm-ownership" role="radiogroup">
-          <button type="button" class="seg is-on" data-value="owner" role="radio" aria-checked="true">I own it</button>
-          <button type="button" class="seg" data-value="tenant" role="radio" aria-checked="false">I rent it</button>
+          <button type="button" class="seg is-on" data-value="owner" role="radio" aria-checked="true">내 땅</button>
+          <button type="button" class="seg" data-value="tenant" role="radio" aria-checked="false">빌린 땅</button>
         </div>
       </fieldset>
 
       <div class="field">
-        <span class="label">Where is the field?</span>
+        <span class="label">논이 어디에 있나요?</span>
+        <p class="hint">지도에서 논을 손가락으로 한 번 눌러 주세요.</p>
         <div class="map-wrap">
-          <div id="map" class="map" role="application" aria-label="Field location map"></div>
+          <div id="map" class="map" role="application" aria-label="논 위치 지도"></div>
           <div id="map-fallback" class="map-fallback" hidden>
-            <p>The map could not load. Enter the location by hand instead.</p>
+            <p>지도를 불러오지 못했습니다. 아래에 위치를 직접 입력해 주세요.</p>
           </div>
         </div>
 
         <button class="btn btn-secondary btn-block" type="button" id="btn-locate">
-          Use my current location
+          지금 내 위치로 정하기
         </button>
         <p class="hint" id="locate-status" aria-live="polite"></p>
 
-        <div class="manual-coords" id="manual-coords">
-          <div class="coord">
-            <label class="label-sm" for="fm-lat">Latitude</label>
-            <input class="input input-sm" id="fm-lat" type="number" step="any"
-                   inputmode="decimal" placeholder="30.9010">
+        <details class="disclose">
+          <summary>위치를 숫자로 직접 넣기</summary>
+          <div class="manual-coords" id="manual-coords">
+            <div class="coord">
+              <label class="label-sm" for="fm-lat">위도</label>
+              <input class="input input-sm" id="fm-lat" type="number" step="any"
+                     inputmode="decimal" placeholder="35.8030">
+            </div>
+            <div class="coord">
+              <label class="label-sm" for="fm-lng">경도</label>
+              <input class="input input-sm" id="fm-lng" type="number" step="any"
+                     inputmode="decimal" placeholder="126.8800">
+            </div>
           </div>
-          <div class="coord">
-            <label class="label-sm" for="fm-lng">Longitude</label>
-            <input class="input input-sm" id="fm-lng" type="number" step="any"
-                   inputmode="decimal" placeholder="75.8573">
-          </div>
-        </div>
+        </details>
         <p class="err" id="fm-loc-err" role="alert" hidden></p>
       </div>
 
       <div id="precise-panel" hidden>
         <div class="callout">
-          <strong>Drawing the boundary</strong>
-          <p>Tap each corner of your field on the map. The area is worked out
-             for you. You need this before the project is submitted, but not
-             today.</p>
+          <strong>경계 그리는 법</strong>
+          <p>지도에서 논의 모서리를 하나씩 누르세요. 넓이가 자동으로 계산됩니다.
+             신청 전까지만 하면 되고, 오늘 꼭 하지 않아도 됩니다.</p>
         </div>
         <div class="boundary-actions">
-          <button class="btn btn-secondary" type="button" id="btn-boundary-undo">Undo last point</button>
-          <button class="btn btn-secondary" type="button" id="btn-boundary-clear">Clear</button>
+          <button class="btn btn-secondary" type="button" id="btn-boundary-undo">마지막 점 지우기</button>
+          <button class="btn btn-secondary" type="button" id="btn-boundary-clear">모두 지우기</button>
         </div>
-        <p class="hint" id="boundary-status" aria-live="polite">No points marked yet.</p>
+        <p class="hint" id="boundary-status" aria-live="polite">아직 찍은 점이 없습니다.</p>
       </div>
 
-      <button class="btn btn-primary btn-block" type="submit">Save this field</button>
+      <button class="btn btn-primary btn-block" type="submit">이 논 저장하기</button>
     </form>
   </div>
 </section>
@@ -449,14 +443,14 @@
      ================================================================== -->
 <section class="screen" data-screen="eligibility" hidden>
   <div class="wrap">
-    <h1 class="screen-title">A few checks</h1>
+    <h1 class="screen-title">몇 가지 여쭤볼게요</h1>
     <p class="screen-sub">
-      These decide whether your field can join. Answer honestly — a wrong
-      answer here is found later by the verifier, and the whole season is lost.
+      참여할 수 있는지 확인하는 질문입니다. 사실대로 답해 주세요. 나중에
+      검증기관이 다르게 확인하면 그해 전체가 인정되지 않을 수 있습니다.
     </p>
     <form id="form-eligibility" novalidate>
       <div id="elig-questions"></div>
-      <button class="btn btn-primary btn-block" type="submit">Check my field</button>
+      <button class="btn btn-primary btn-block" type="submit">확인하기</button>
     </form>
   </div>
 </section>
@@ -476,12 +470,12 @@
     <div id="elig-notes"></div>
 
     <div class="callout">
-      <strong>What this is</strong>
+      <strong>이 결과는</strong>
       <p id="elig-disclaimer"></p>
     </div>
 
-    <button class="btn btn-primary btn-block" id="btn-elig-continue">Continue</button>
-    <button class="linkbtn" data-go="eligibility">Change my answers</button>
+    <button class="btn btn-primary btn-block" id="btn-elig-continue">다음</button>
+    <button class="linkbtn" data-go="eligibility">답 바꾸기</button>
   </div>
 </section>
 
@@ -490,79 +484,142 @@
      ================================================================== -->
 <section class="screen" data-screen="dashboard" hidden>
   <div class="wrap">
-    <p class="greeting" id="dash-greeting"></p>
-
-    <div class="progress-card">
-      <div class="journey-topline">
-        <span class="journey-season">This season</span>
-        <span class="journey-count" id="dash-progress-count"></span>
-      </div>
-      <span class="card-label journey-label">Your carbon journey</span>
-      <ol class="progress" id="dash-progress"></ol>
-      <p class="progress-step" id="dash-progress-step"></p>
-      <p class="progress-note" id="dash-progress-note"></p>
-    </div>
+    <h1 class="greeting" id="dash-greeting"></h1>
 
     <div class="next-card" id="dash-next">
-      <span class="next-label">Next</span>
+      <span class="next-label">지금 하실 일</span>
       <h2 class="next-title" id="next-title"></h2>
       <p class="next-body" id="next-body"></p>
       <p class="next-time" id="next-time"></p>
       <button class="btn btn-primary btn-block" id="btn-next-action"></button>
     </div>
 
+    <div class="card visit-card" id="dash-visit">
+      <span class="card-label">다음 방문</span>
+      <div class="visit-main">
+        <div class="visit-date" id="dash-visit-date" aria-hidden="true">
+          <span class="vd-month"></span><span class="vd-day"></span><span class="vd-wd"></span>
+        </div>
+        <div>
+          <p class="visit-title" id="dash-visit-title"></p>
+          <p class="small" id="dash-visit-note"></p>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-block" data-go="calendar">방문 달력 보기</button>
+    </div>
+
+    <div class="card credit-graph-card">
+      <span class="card-label">내 크레딧이 쌓이는 모습</span>
+      <p class="cg-total"><strong id="cg-total"></strong> <span id="cg-total-note"></span></p>
+      <div class="cg-chart" id="cg-chart"></div>
+      <div class="cg-legend" id="cg-legend">
+        <span><i class="cg-key cg-key-actual"></i>지금까지 기록</span>
+        <span><i class="cg-key cg-key-proj"></i>앞으로 예상 (보장 아님)</span>
+      </div>
+      <p class="cg-tip small" id="cg-tip" aria-live="polite">점을 누르면 숫자가 나옵니다.</p>
+      <details class="disclose">
+        <summary>표로 보기</summary>
+        <table class="cg-table" id="cg-table"></table>
+      </details>
+    </div>
+
+    <div class="progress-card">
+      <div class="journey-topline">
+        <span class="journey-season" id="dash-season-label">올해</span>
+        <span class="journey-count" id="dash-progress-count"></span>
+      </div>
+      <span class="card-label journey-label">진행 상황</span>
+      <ol class="progress" id="dash-progress"></ol>
+      <p class="progress-step" id="dash-progress-step"></p>
+      <p class="progress-note" id="dash-progress-note"></p>
+    </div>
+
     <div class="card">
-      <span class="card-label">Estimated payment this season</span>
+      <span class="card-label">올해 예상 입금액</span>
       <span class="card-money" id="dash-income"></span>
       <p class="small" id="dash-income-note"></p>
       <button class="linkbtn" id="btn-advance-open" hidden>
-        I need part of this now
+        일부를 미리 받고 싶어요
       </button>
     </div>
 
     <div class="card">
-      <span class="card-label">Your field</span>
+      <span class="card-label">내 논</span>
       <dl class="kv" id="dash-farm"></dl>
     </div>
 
     <div class="card" id="dash-batches-card" hidden>
-      <span class="card-label">Batches this season</span>
+      <span class="card-label">올해 작업 기록</span>
       <ul class="batch-list" id="dash-batches"></ul>
     </div>
 
     <div class="card">
-      <span class="card-label">Recent updates</span>
+      <span class="card-label">최근 소식</span>
       <ul class="updates" id="dash-updates"></ul>
     </div>
 
-    <button class="linkbtn" data-go="terms">Fees and terms</button>
-    <button class="linkbtn linkbtn-danger" id="btn-reset">Reset this demo</button>
+    <button class="linkbtn" data-go="terms">비용과 약관</button>
+    <button class="linkbtn linkbtn-danger" id="btn-reset">시연 처음부터 다시 하기</button>
   </div>
 </section>
 
 <!-- =====================================================================
-     10. TRAINING
+     10. VISIT CALENDAR
+     ================================================================== -->
+<section class="screen" data-screen="calendar" hidden>
+  <div class="wrap">
+    <h1 class="screen-title">방문 달력</h1>
+    <p class="screen-sub">담당자가 논에 오는 날입니다. 색깔이 칠해진 날을 눌러 보세요.</p>
+
+    <div class="cal-head">
+      <button class="btn btn-secondary cal-nav" type="button" id="cal-prev" aria-label="지난달">&#8592;</button>
+      <h2 class="cal-title" id="cal-title" aria-live="polite"></h2>
+      <button class="btn btn-secondary cal-nav" type="button" id="cal-next" aria-label="다음 달">&#8594;</button>
+    </div>
+    <div class="cal-grid" id="cal-grid" role="grid" aria-labelledby="cal-title"></div>
+
+    <div class="cal-legend">
+      <span><i class="cal-dot type-collect"></i>볏짚 수거</span>
+      <span><i class="cal-dot type-apply"></i>숯 뿌리기</span>
+      <span><i class="cal-dot type-verify"></i>검증기관 확인</span>
+      <span><i class="cal-dot type-request"></i>상담 요청</span>
+    </div>
+
+    <div class="card cal-detail" id="cal-detail" aria-live="polite"></div>
+
+    <div class="card">
+      <span class="card-label">예정된 방문</span>
+      <ul class="visit-list" id="cal-list"></ul>
+    </div>
+
+    <p class="small">방문 날짜는 시연용으로 자동으로 정해진 날짜입니다. 실제로는 담당자가 전화로 미리 알려 드립니다.</p>
+    <button class="linkbtn" data-go="dashboard">처음 화면으로</button>
+  </div>
+</section>
+
+<!-- =====================================================================
+     11. TRAINING
      ================================================================== -->
 <section class="screen" data-screen="training" hidden>
   <div class="wrap">
-    <h1 class="screen-title">Making biochar</h1>
-    <p class="screen-sub">Eight short cards. Read them once before your first batch.</p>
+    <h1 class="screen-title">알아 두실 것</h1>
+    <p class="screen-sub">짧은 안내 여덟 장입니다. 첫 작업 전에 한 번만 보세요. '소리로 듣기'를 누르면 읽어 드립니다.</p>
     <div class="train-progress" id="train-progress" aria-live="polite"></div>
     <div id="train-card"></div>
     <div class="train-nav">
-      <button class="btn btn-secondary" id="btn-train-prev">Back</button>
-      <button class="btn btn-primary" id="btn-train-next">Next</button>
+      <button class="btn btn-secondary" id="btn-train-prev">이전</button>
+      <button class="btn btn-primary" id="btn-train-next">다음</button>
     </div>
   </div>
 </section>
 
 <!-- =====================================================================
-     11. EVIDENCE
+     12. EVIDENCE
      ================================================================== -->
 <section class="screen" data-screen="evidence" hidden>
   <div class="wrap">
-    <h1 class="screen-title" id="ev-title">New batch</h1>
-    <p class="screen-sub">Three photos and two weights. That is all.</p>
+    <h1 class="screen-title" id="ev-title">작업 기록</h1>
+    <p class="screen-sub">사진 세 장과 무게 두 개면 됩니다. 현장 담당자가 대신 해 드려도 됩니다.</p>
     <p class="ev-progress" id="ev-progress" aria-live="polite"></p>
 
     <form id="form-evidence" novalidate>
@@ -570,15 +627,15 @@
         <div class="ps-head">
           <span class="ps-step">1</span>
           <div>
-            <strong>The straw you collected</strong>
-            <p class="small">Show the whole heap in daylight.</p>
+            <strong>모아 둔 볏짚</strong>
+            <p class="small">밝을 때 더미 전체가 보이게 찍어 주세요.</p>
           </div>
-          <span class="ps-tick" hidden aria-label="Done">&#10003;</span>
+          <span class="ps-tick" hidden aria-label="완료">&#10003;</span>
         </div>
         <div class="ps-body">
           <img class="ps-preview" alt="" hidden>
           <label class="btn btn-secondary btn-block file-btn">
-            <span>Take or choose photo</span>
+            <span>사진 찍기 / 고르기</span>
             <input type="file" accept="image/*" capture="environment" hidden>
           </label>
           <p class="ps-meta small" hidden></p>
@@ -589,15 +646,15 @@
         <div class="ps-head">
           <span class="ps-step">2</span>
           <div>
-            <strong>The kiln while it runs</strong>
-            <p class="small">Stand back. Show the flame and the kiln.</p>
+            <strong>숯 만드는 장면</strong>
+            <p class="small">조금 떨어져서 불꽃과 설비가 보이게 찍어 주세요.</p>
           </div>
-          <span class="ps-tick" hidden aria-label="Done">&#10003;</span>
+          <span class="ps-tick" hidden aria-label="완료">&#10003;</span>
         </div>
         <div class="ps-body">
           <img class="ps-preview" alt="" hidden>
           <label class="btn btn-secondary btn-block file-btn">
-            <span>Take or choose photo</span>
+            <span>사진 찍기 / 고르기</span>
             <input type="file" accept="image/*" capture="environment" hidden>
           </label>
           <p class="ps-meta small" hidden></p>
@@ -608,15 +665,15 @@
         <div class="ps-head">
           <span class="ps-step">3</span>
           <div>
-            <strong>The finished biochar</strong>
-            <p class="small">Black and crumbly, not grey ash.</p>
+            <strong>완성된 숯</strong>
+            <p class="small">회색 재가 아니라 검고 부서지는 숯이어야 합니다.</p>
           </div>
-          <span class="ps-tick" hidden aria-label="Done">&#10003;</span>
+          <span class="ps-tick" hidden aria-label="완료">&#10003;</span>
         </div>
         <div class="ps-body">
           <img class="ps-preview" alt="" hidden>
           <label class="btn btn-secondary btn-block file-btn">
-            <span>Take or choose photo</span>
+            <span>사진 찍기 / 고르기</span>
             <input type="file" accept="image/*" capture="environment" hidden>
           </label>
           <p class="ps-meta small" hidden></p>
@@ -627,24 +684,24 @@
         <div class="ps-head">
           <span class="ps-step">4</span>
           <div>
-            <strong>Weights</strong>
-            <p class="small">Roughly is fine. Use the sacks you filled.</p>
+            <strong>무게</strong>
+            <p class="small">대략이어도 괜찮습니다. 수거 차량 계량 값을 쓰셔도 됩니다.</p>
           </div>
         </div>
         <div class="weight-row">
           <div class="field">
-            <label class="label-sm" for="ev-straw">Straw in</label>
+            <label class="label-sm" for="ev-straw">넣은 볏짚</label>
             <div class="input-suffix">
               <input class="input" id="ev-straw" type="number" inputmode="decimal"
-                     step="1" min="1" placeholder="400">
+                     step="1" min="1" placeholder="1000">
               <span class="suffix">kg</span>
             </div>
           </div>
           <div class="field">
-            <label class="label-sm" for="ev-biochar">Biochar out</label>
+            <label class="label-sm" for="ev-biochar">나온 숯</label>
             <div class="input-suffix">
               <input class="input" id="ev-biochar" type="number" inputmode="decimal"
-                     step="1" min="1" placeholder="110">
+                     step="1" min="1" placeholder="300">
               <span class="suffix">kg</span>
             </div>
           </div>
@@ -656,44 +713,44 @@
         <div class="ps-head">
           <span class="ps-step">5</span>
           <div>
-            <strong>Where this batch was made</strong>
-            <p class="small">Confirms it came from your registered field.</p>
+            <strong>작업한 곳</strong>
+            <p class="small">등록한 논에서 나온 볏짚인지 확인합니다.</p>
           </div>
-          <span class="ps-tick" id="ev-gps-tick" hidden aria-label="Done">&#10003;</span>
+          <span class="ps-tick" id="ev-gps-tick" hidden aria-label="완료">&#10003;</span>
         </div>
         <button class="btn btn-secondary btn-block" type="button" id="btn-ev-locate">
-          Share my location
+          지금 위치 보내기
         </button>
         <p class="hint" id="ev-gps-status" aria-live="polite"></p>
         <details class="disclose" id="ev-gps-manual">
-          <summary>Enter the location by hand instead</summary>
+          <summary>위치를 숫자로 직접 넣기</summary>
           <div class="manual-coords">
             <div class="coord">
-              <label class="label-sm" for="ev-lat">Latitude</label>
+              <label class="label-sm" for="ev-lat">위도</label>
               <input class="input input-sm" id="ev-lat" type="number" step="any" inputmode="decimal">
             </div>
             <div class="coord">
-              <label class="label-sm" for="ev-lng">Longitude</label>
+              <label class="label-sm" for="ev-lng">경도</label>
               <input class="input input-sm" id="ev-lng" type="number" step="any" inputmode="decimal">
             </div>
           </div>
           <button class="btn btn-secondary btn-block" type="button" id="btn-ev-manual-loc">
-            Use these coordinates
+            이 숫자로 정하기
           </button>
         </details>
       </div>
 
       <p class="err" id="ev-err" role="alert" hidden></p>
       <button class="btn btn-primary btn-block" type="submit" id="btn-ev-submit">
-        Check this batch
+        이 기록 점검하기
       </button>
-      <p class="hint center">We check it before it goes anywhere.</p>
+      <p class="hint center">어디로 보내기 전에 먼저 빠진 것이 없는지 봐 드립니다.</p>
     </form>
   </div>
 </section>
 
 <!-- =====================================================================
-     12. QUALITY CHECK RESULT
+     13. QUALITY CHECK RESULT
      ================================================================== -->
 <section class="screen" data-screen="quality" hidden>
   <div class="wrap">
@@ -713,12 +770,12 @@
     </div>
 
     <details class="disclose" id="qc-passed-wrap">
-      <summary>What passed</summary>
+      <summary>통과한 항목</summary>
       <ul class="tick-list" id="qc-passed"></ul>
     </details>
 
     <div class="callout">
-      <strong>What this check is</strong>
+      <strong>이 점검은</strong>
       <p id="qc-disclaimer"></p>
     </div>
 
@@ -728,67 +785,64 @@
 </section>
 
 <!-- =====================================================================
-     13. VERIFICATION TRACKING
+     14. VERIFICATION TRACKING
      ================================================================== -->
 <section class="screen" data-screen="verification" hidden>
   <div class="wrap">
-    <h1 class="screen-title">Independent verification</h1>
+    <h1 class="screen-title">독립 검증</h1>
     <p class="screen-sub">
-      CarbonBridge handles the paperwork and the verifier. You are only
-      contacted if something is needed from you.
+      서류와 검증기관 연락은 CarbonBridge가 맡습니다. 농가에서 하실 일이 생길 때만 연락드립니다.
     </p>
 
     <div class="card">
-      <span class="card-label">Verifier</span>
+      <span class="card-label">검증기관</span>
       <p class="card-strong">{{ demo.verifier }}</p>
-      <p class="small">A stand-in name for this prototype. A real project
-         uses an accredited independent verifier.</p>
+      <p class="small">시연용 이름입니다. 실제 사업은 인정받은 독립 검증기관이 맡습니다.</p>
     </div>
 
     <ol class="vtrack" id="v-track"></ol>
 
     <div class="card">
-      <span class="card-label">In this package</span>
+      <span class="card-label">제출 서류에 들어간 것</span>
       <dl class="kv" id="v-package"></dl>
     </div>
 
     <button class="btn btn-primary btn-block" id="btn-v-advance"></button>
-    <button class="linkbtn" data-go="dashboard">Back to home</button>
+    <button class="linkbtn" data-go="dashboard">처음 화면으로</button>
   </div>
 </section>
 
 <!-- =====================================================================
-     14. ADDITIONAL EVIDENCE REQUEST
+     15. ADDITIONAL EVIDENCE REQUEST
      ================================================================== -->
 <section class="screen" data-screen="more-evidence" hidden>
   <div class="wrap">
     <div class="result-head">
       <span class="result-icon icon-warn" aria-hidden="true">!</span>
-      <h1 class="screen-title">One more photo needed</h1>
+      <h1 class="screen-title">사진 한 장이 더 필요합니다</h1>
     </div>
     <div class="callout callout-warn">
-      <strong>From the independent verifier</strong>
+      <strong>독립 검증기관의 요청</strong>
       <p>
-        The verifier has asked for one photo of the biochar after it was
-        spread on the field. They need to see that it went back into the
-        soil rather than being sold on.
+        숯을 논에 뿌린 뒤의 사진 한 장을 요청했습니다. 숯을 다른 데 판 것이
+        아니라 흙에 돌려놓았는지 확인하려는 것입니다.
       </p>
-      <p class="small">Requested on 20 October 2026. Please reply within seven days.</p>
+      <p class="small">{{ demo.more_info_date }} 요청 · 7일 안에 보내 주세요. 숯 뿌리는 날 담당자가 대신 찍어 드릴 수도 있습니다.</p>
     </div>
 
     <div class="photo-slot" data-slot="applied">
       <div class="ps-head">
         <span class="ps-step">1</span>
         <div>
-          <strong>Biochar spread on the field</strong>
-          <p class="small">Show the ground with biochar worked into it.</p>
+          <strong>숯을 뿌린 논</strong>
+          <p class="small">숯이 섞인 흙이 보이게 찍어 주세요.</p>
         </div>
-        <span class="ps-tick" hidden aria-label="Done">&#10003;</span>
+        <span class="ps-tick" hidden aria-label="완료">&#10003;</span>
       </div>
       <div class="ps-body">
         <img class="ps-preview" alt="" hidden>
         <label class="btn btn-secondary btn-block file-btn">
-          <span>Take or choose photo</span>
+          <span>사진 찍기 / 고르기</span>
           <input type="file" accept="image/*" capture="environment" hidden>
         </label>
         <p class="ps-meta small" hidden></p>
@@ -797,250 +851,279 @@
 
     <p class="err" id="me-err" role="alert" hidden></p>
     <button class="btn btn-primary btn-block" id="btn-me-submit">
-      Send to the verifier
+      검증기관에 보내기
     </button>
   </div>
 </section>
 
 <!-- =====================================================================
-     15. CREDITS ISSUED
+     16. CREDITS ISSUED
      ================================================================== -->
 <section class="screen" data-screen="issued" hidden>
   <div class="wrap">
     <div class="result-head">
       <span class="result-icon icon-good" aria-hidden="true">&#10003;</span>
-      <h1 class="screen-title">Carbon credits issued</h1>
+      <h1 class="screen-title">탄소 크레딧이 발행됐습니다</h1>
     </div>
 
     <div class="credit-card">
       <span class="credit-total" id="iss-total"></span>
-      <span class="credit-total-label">verified carbon removal credits</span>
+      <span class="credit-total-label">톤 (검증된 탄소제거 크레딧)</span>
     </div>
 
     <div class="split">
       <div class="split-part split-now">
         <span class="split-value" id="iss-now"></span>
-        <span class="split-label">Can be sold now</span>
+        <span class="split-label">팔 수 있는 몫</span>
       </div>
       <div class="split-part split-held">
         <span class="split-value" id="iss-held"></span>
-        <span class="split-label">Held as a safeguard</span>
+        <span class="split-label">안전장치로 남기는 몫</span>
       </div>
     </div>
 
     <div class="callout">
-      <strong>What this covers</strong>
+      <strong>이 숫자는</strong>
       <p id="iss-context"></p>
     </div>
 
     <div class="callout">
-      <strong>Why part of it is held</strong>
+      <strong>왜 일부를 남겨 두나요</strong>
       <p id="iss-safeguard"></p>
     </div>
 
     <div class="card">
-      <span class="card-label">Registry record</span>
+      <span class="card-label">등록부 기록</span>
       <dl class="kv" id="iss-record"></dl>
     </div>
 
     <div class="callout">
-      <strong>Who did what</strong>
+      <strong>누가 무엇을 했나요</strong>
       <p>
-        Verified by an independent verifier. Issued through the relevant
-        carbon registry. CarbonBridge prepared the package and submitted it —
-        it does not verify or issue anything itself.
+        독립 검증기관이 검증했고, 탄소 등록부가 발행했습니다. CarbonBridge는
+        서류를 준비해서 냈을 뿐, 직접 검증하거나 발행하지 않습니다.
       </p>
     </div>
 
     <button class="btn btn-primary btn-block" id="btn-iss-continue">
-      See the sale
+      판매 과정 보기
     </button>
   </div>
 </section>
 
 <!-- =====================================================================
-     16. SALE
+     17. SALE
      ================================================================== -->
 <section class="screen" data-screen="sale" hidden>
   <div class="wrap">
-    <h1 class="screen-title">Selling your credits</h1>
+    <h1 class="screen-title">크레딧 판매</h1>
 
     <ol class="vtrack" id="sale-track"></ol>
 
     <div class="card" id="sale-buyer-card" hidden>
-      <span class="card-label">Buyer</span>
+      <span class="card-label">산 곳</span>
       <p class="card-strong">{{ demo.buyer }}</p>
       <p class="small">
-        A stand-in name for this prototype. Buyers of removal credits are
-        usually large companies meeting their own climate targets.
+        시연용 이름입니다. 탄소제거 크레딧은 보통 기후 목표를 지키려는 큰 기업이 삽니다.
       </p>
     </div>
 
     <div class="card">
-      <span class="card-label">Credit status</span>
+      <span class="card-label">크레딧 상태</span>
       <ol class="chain" id="sale-chain"></ol>
       <p class="small">
-        Each credit carries a serial number from the registry. Once a credit
-        is sold and retired, that serial can never be sold again.
+        크레딧마다 등록부 일련번호가 붙습니다. 한 번 팔려서 사용 처리되면
+        같은 번호로 다시 팔 수 없습니다(이중 판매 방지).
       </p>
     </div>
 
     <button class="btn btn-primary btn-block" id="btn-sale-advance"></button>
-    <button class="linkbtn" data-go="dashboard">Back to home</button>
+    <button class="linkbtn" data-go="dashboard">처음 화면으로</button>
   </div>
 </section>
 
 <!-- =====================================================================
-     17. PAYMENT COMPLETE
+     18. PAYMENT COMPLETE
      ================================================================== -->
 <section class="screen" data-screen="payment" hidden>
   <div class="wrap">
     <div class="result-head">
       <span class="result-icon icon-good" aria-hidden="true">&#10003;</span>
-      <h1 class="screen-title">Payment completed</h1>
+      <h1 class="screen-title">입금이 끝났습니다</h1>
     </div>
 
     <div class="money-card money-card-good">
       <span class="money-value" id="pay-amount"></span>
-      <span class="money-note">has been transferred to your account</span>
+      <span class="money-note">통장으로 보내 드렸습니다 (시연)</span>
     </div>
 
     <div class="card">
-      <span class="card-label">Details</span>
+      <span class="card-label">자세히</span>
       <dl class="kv" id="pay-details"></dl>
     </div>
 
     <div class="callout" id="pay-advance-box" hidden>
-      <strong>Early payment deducted</strong>
+      <strong>미리 받으신 돈을 뺐습니다</strong>
       <p id="pay-advance-note"></p>
     </div>
 
     <div class="callout">
-      <strong>Still to come</strong>
+      <strong>남겨 둔 크레딧</strong>
       <p id="pay-held-note"></p>
     </div>
 
     <div class="callout">
-      <strong>Next season</strong>
+      <strong>내년에도</strong>
       <p>
-        Credits are earned one season at a time. To earn again you make
-        biochar again next season, and it is verified again. Nothing carries
-        over automatically.
+        크레딧은 한 해씩 받습니다. 내년에도 볏짚을 숯으로 만들고 다시 검증을
+        받아야 합니다. 저절로 이어지지 않습니다.
       </p>
     </div>
 
     <button class="btn btn-primary btn-block" id="btn-next-season">
-      Join the next rice season
+      내년 농사에도 참여하기
     </button>
-    <button class="linkbtn" data-go="dashboard">Back to home</button>
+    <button class="linkbtn" data-go="dashboard">처음 화면으로</button>
   </div>
 </section>
 
 <!-- =====================================================================
-     18. TERMS
+     19. TERMS
      ================================================================== -->
 <section class="screen" data-screen="terms" hidden>
   <div class="wrap">
-    <h1 class="screen-title">Fees and terms</h1>
+    <h1 class="screen-title">비용과 약관</h1>
     <p class="screen-sub">
-      The home screen stays simple on purpose. Everything is set out in full
-      here.
+      처음 화면은 일부러 간단하게 했습니다. 자세한 내용은 모두 여기에 있습니다.
     </p>
 
     <div class="card">
-      <span class="card-label">What you never pay</span>
+      <span class="card-label">농가가 내지 않는 돈</span>
       <ul class="tick-list">
-        <li>No joining fee.</li>
-        <li>No charge for the kiln or for training.</li>
-        <li>No verification or registry fee paid by you, at any point.</li>
-        <li>No charge if your project is not approved.</li>
+        <li>가입비 없음</li>
+        <li>볏짚 수거, 숯 만들기, 교육 비용 없음</li>
+        <li>검증·등록 비용을 농가가 내는 일 없음</li>
+        <li>인정받지 못해도 내는 돈 없음</li>
       </ul>
     </div>
 
     <section class="amount-explainer terms-allocation" aria-labelledby="terms-share-title">
       <div class="amount-explainer-head">
-        <span class="card-label">Where the money goes</span>
-        <h2 id="terms-share-title">For every 100 VND a buyer pays</h2>
-        <p>Costs come from the credit sale, never as a charge to you.</p>
+        <span class="card-label">돈이 나뉘는 방법</span>
+        <h2 id="terms-share-title">기업이 100원을 내면</h2>
+        <p>비용은 판매 금액에서 나가고, 농가에 따로 청구하지 않습니다.</p>
       </div>
       <ul class="allocation-list" id="terms-split"></ul>
     </section>
 
     <div class="card">
-      <span class="card-label">How your estimate is worked out</span>
+      <span class="card-label">예상 금액 계산 방법</span>
       <ol class="stage-list" id="terms-chain"></ol>
     </div>
 
     <div class="card">
-      <span class="card-label">Early payment</span>
+      <span class="card-label">미리 받기</span>
       <p class="small">
-        You can take part of your expected payment before the credits sell.
-        The amount taken early is deducted from your final payment, along
-        with a fixed service charge shown before you agree. If the credits
-        sell for less than expected, you keep what you were already paid —
-        we carry that risk, not you.
+        크레딧이 팔리기 전에 받으실 돈의 일부를 먼저 받을 수 있습니다. 미리 받은
+        돈은 나중 입금액에서 빼고, 정해진 수수료는 받기 전에 미리 보여 드립니다.
+        크레딧이 예상보다 싸게 팔려도 이미 받으신 돈은 돌려주지 않으셔도 됩니다.
+        그 위험은 저희가 집니다.
       </p>
     </div>
 
     <div class="card">
-      <span class="card-label">What is not guaranteed</span>
+      <span class="card-label">보장하지 않는 것</span>
       <ul class="tick-list tick-list-warn">
-        <li>Carbon income is not a guaranteed payment.</li>
-        <li>An independent verifier may reduce or reject the claimed amount.</li>
-        <li>Credit prices move, so the final figure can differ from the estimate.</li>
-        <li>Weather or a poor harvest can reduce how much straw you have.</li>
+        <li>탄소 수익은 보장된 돈이 아닙니다.</li>
+        <li>독립 검증기관이 양을 줄이거나 인정하지 않을 수 있습니다.</li>
+        <li>크레딧 가격이 바뀌어서 예상과 다를 수 있습니다.</li>
+        <li>날씨나 흉년으로 볏짚이 줄 수 있습니다.</li>
       </ul>
     </div>
 
     <div class="card">
-      <span class="card-label">Leaving, and complaints</span>
+      <span class="card-label">그만두기와 불편 접수</span>
       <p class="small">
-        You can leave at any time before the verification package is
-        submitted, at no cost. After submission you can still leave, but
-        credits already issued for that season stay with the project. To
-        complain, speak to your local CarbonBridge field officer, or contact
-        the farmer representative on the programme committee. If it is still
-        unresolved, it goes to the independent grievance line printed on your
-        contract.
+        검증 서류를 내기 전이면 언제든 비용 없이 그만두실 수 있습니다. 낸 뒤에도
+        그만두실 수 있지만, 그해 이미 발행된 크레딧은 사업에 남습니다. 불편한
+        점은 현장 담당자나 들녘경영체·작목반 대표에게 말씀해 주세요. 그래도
+        해결되지 않으면 계약서에 적힌 외부 고충 처리 창구로 넘어갑니다.
       </p>
     </div>
 
     <div class="card">
-      <span class="card-label">Your data</span>
+      <span class="card-label">내 정보</span>
       <p class="small">
-        Your photos, weights and field location belong to you. You can ask
-        for a copy or ask us to delete them. Withdrawing consent removes your
-        field from the project. Buyers only ever see totals, never your name
-        or your photos.
+        사진, 무게, 논 위치는 농가의 것입니다. 사본을 달라고 하시거나 지워 달라고
+        하실 수 있습니다. 동의를 거두시면 논이 사업에서 빠집니다. 기업은 합계만
+        보고, 성함이나 사진은 보지 못합니다.
       </p>
     </div>
 
-    <button class="btn btn-secondary btn-block" id="btn-terms-back">Back</button>
+    <button class="btn btn-secondary btn-block" id="btn-terms-back">뒤로</button>
   </div>
 </section>
 
 </main>
 
+<!-- =====================================================================
+     Accessibility bar — always visible, three big buttons
+     ================================================================== -->
+<nav class="a11y-bar" aria-label="도움 기능">
+  <button type="button" class="a11y-btn" id="btn-bigtext" aria-pressed="false">
+    <span class="a11y-ico" aria-hidden="true">가<b>+</b></span>
+    <span class="a11y-txt">글씨 크게</span>
+  </button>
+  <button type="button" class="a11y-btn" id="btn-speak" aria-pressed="false">
+    <svg class="a11y-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+    <span class="a11y-txt" id="btn-speak-label">소리로 듣기</span>
+  </button>
+  <button type="button" class="a11y-btn" id="btn-chat-open" aria-haspopup="dialog">
+    <svg class="a11y-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" fill="none"/></svg>
+    <span class="a11y-txt">물어보기</span>
+  </button>
+</nav>
+
+<!-- Help chatbot -->
+<div class="chat" id="chat" hidden>
+  <div class="chat-card" role="dialog" aria-modal="true" aria-labelledby="chat-title">
+    <div class="chat-head">
+      <h2 class="chat-title" id="chat-title">물어보기</h2>
+      <button type="button" class="chat-close" id="btn-chat-close" aria-label="닫기">&#10005;</button>
+    </div>
+    <p class="chat-note">자주 묻는 질문에 정해진 답을 드리는 안내 도우미입니다. 모르는 질문은 담당자에게 연결해 드립니다.</p>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chat-suggest" id="chat-suggest"></div>
+    <form class="chat-form" id="chat-form">
+      <button type="button" class="chat-mic" id="btn-chat-mic" aria-label="말로 묻기" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none"/></svg>
+      </button>
+      <input class="input chat-input" id="chat-input" type="text" placeholder="궁금한 것을 적어 주세요" autocomplete="off" aria-label="질문">
+      <button type="submit" class="btn btn-primary chat-send">보내기</button>
+    </form>
+  </div>
+</div>
+
 <!-- Advance payment dialog -->
 <div class="modal" id="advance-modal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="adv-title">
-    <h2 class="modal-title" id="adv-title">Take part of your payment early</h2>
+    <h2 class="modal-title" id="adv-title">일부를 미리 받기</h2>
     <p class="small">
-      Your credits have not sold yet. You can take part of what you expect to
-      earn now, and it is deducted when the sale completes.
+      아직 크레딧이 팔리지 않았습니다. 받으실 돈의 일부를 지금 받고, 판매가
+      끝나면 그만큼 빼고 드립니다.
     </p>
     <div class="field">
-      <label class="label-sm" for="adv-amount">How much do you need?</label>
+      <label class="label-sm" for="adv-amount">얼마가 필요하세요?</label>
       <div class="input-suffix">
-        <span class="prefix">&#8363;</span>
-        <input class="input" id="adv-amount" type="number" inputmode="numeric" step="100" min="0">
+        <input class="input" id="adv-amount" type="number" inputmode="numeric" step="1000" min="0">
+        <span class="suffix">원</span>
       </div>
       <p class="hint" id="adv-max"></p>
     </div>
     <div class="adv-summary" id="adv-summary"></div>
     <p class="err" id="adv-err" role="alert" hidden></p>
-    <button class="btn btn-primary btn-block" id="btn-adv-confirm">Confirm</button>
-    <button class="btn btn-secondary btn-block" id="btn-adv-cancel">Cancel</button>
+    <button class="btn btn-primary btn-block" id="btn-adv-confirm">받기</button>
+    <button class="btn btn-secondary btn-block" id="btn-adv-cancel">취소</button>
   </div>
 </div>
 
