@@ -619,9 +619,7 @@ def api_register_farm():
     """
     data = request.get_json(silent=True) or {}
 
-    field_name = (data.get("field_name") or "").strip()
-    if len(field_name) < 2:
-        return error("알아보기 쉬운 논 이름을 적어 주세요. (예: 앞들 논)")
+    field_name = (data.get("field_name") or "").strip() or "내 논"
 
     try:
         size, size_entered, unit = parse_area_ha(data)

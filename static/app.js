@@ -834,7 +834,6 @@
     dl.innerHTML = "";
     if (!state.farm) return;
     var f = state.farm;
-    kv(dl, "이름", f.field_name);
     kv(dl, "면적", farmSizeText(f));
     kv(dl, "작물", "벼");
     kv(dl, "땅", f.ownership === "tenant" ? "빌린 땅" : "내 땅");
@@ -2447,21 +2446,16 @@
 
     $("#form-farm").addEventListener("submit", function (e) {
       e.preventDefault();
-      clearError($("#fm-name-err"));
       clearError($("#fm-size-err"));
       clearError($("#fm-loc-err"));
 
-      var name = $("#fm-name").value.trim();
+      var name = "내 논";
       var size = parseFloat($("#fm-size").value);
       var lat = parseFloat($("#fm-lat").value);
       var lng = parseFloat($("#fm-lng").value);
       var ownership = $("#fm-ownership .seg.is-on").dataset.value;
 
       var bad = false;
-      if (name.length < 2) {
-        showError($("#fm-name-err"), "논 이름을 적어 주세요.");
-        bad = true;
-      }
       if (!size || isNaN(size) || size <= 0) {
         showError($("#fm-size-err"), "논 면적을 넣어 주세요.");
         bad = true;

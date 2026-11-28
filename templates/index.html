@@ -122,7 +122,6 @@
         <p class="cb-hint">먼저 단위를 고르고 숫자를 넣어 주세요.</p>
         <div class="cb-unit" role="group" aria-label="면적 단위">
           <button type="button" data-unit="pyeong" aria-pressed="true">평</button>
-          <button type="button" data-unit="majigi" aria-pressed="false">마지기</button>
           <button type="button" data-unit="ha" aria-pressed="false">ha</button>
         </div>
         <div class="input-suffix">
@@ -132,7 +131,7 @@
                  aria-describedby="est-size-err est-unit-note">
           <span class="suffix" id="est-unit-label">평</span>
         </div>
-        <p class="cb-unit-note" id="est-unit-note">1마지기는 200평으로 계산합니다. 1ha는 약 3,025평입니다.</p>
+        <p class="cb-unit-note" id="est-unit-note">1ha는 약 3,025평입니다.</p>
         <p class="err" id="est-size-err" role="alert" hidden></p>
       </div>
 
@@ -359,14 +358,6 @@
     </div>
 
     <form id="form-farm" novalidate>
-      <div class="field">
-        <label class="label" for="fm-name">논 이름</label>
-        <input class="input" id="fm-name" type="text"
-               placeholder="{{ demo.field_name }}" required
-               aria-describedby="fm-name-err">
-        <p class="hint">알아보기 쉬운 이름이면 됩니다.</p>
-        <p class="err" id="fm-name-err" role="alert" hidden></p>
-      </div>
 
       <div class="field">
         <label class="label" for="fm-size">논 면적</label>
