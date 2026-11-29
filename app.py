@@ -91,14 +91,13 @@ NET_T_PER_HA = (
 
 # Price scenarios in KRW per tCO2e (business plan section 3-2).
 PRICE_SCENARIOS = [
-    {"key": "kets", "label": "국내 배출권 시세 수준", "price": 10000},
-    {"key": "mid", "label": "중간 가정", "price": 50000},
-    {"key": "intl", "label": "국제 바이오차 시세 (약 150달러)", "price": 210000},
+    {"key": "low", "label": "하한 (장기 구매약정 수준)", "price": 150000},
+    {"key": "high", "label": "상한 (2026년 바이오차 평균 시세 수준)", "price": 190000},
 ]
 
 # Price used for the farmer-facing flow. The main sales route is the
 # international voluntary market, so the international scenario is used.
-CREDIT_PRICE_KRW_PER_TONNE = 210000
+CREDIT_PRICE_KRW_PER_TONNE = 150000
 
 # Share of credit revenue paid to the farmer. Disclosed on the terms screen.
 FARMER_REVENUE_SHARE = 0.65
@@ -370,8 +369,8 @@ def build_assumptions(result, size_entered, unit):
         ),
         "{}%는 만일에 대비해 팔지 않고 남겨 둡니다(영속성 버퍼). "
         "이 비율은 저희가 보수적으로 정한 값입니다.".format(pct(BUFFER_SHARE)),
-        "크레딧 1톤 가격은 {}원으로 가정했습니다 (국제 바이오차 시세 "
-        "약 150달러, 환율 1,400원).".format(fmt_num(CREDIT_PRICE_KRW_PER_TONNE)),
+        "크레딧 1톤 가격은 {}원(하한)으로 가정했습니다. 상한은 19만 원입니다 "
+        "(2026년 국제 바이오차 크레딧 시세 기준).".format(fmt_num(CREDIT_PRICE_KRW_PER_TONNE)),
         "판매 금액의 {}%를 농가에 드립니다.".format(pct(FARMER_REVENUE_SHARE)),
     ]
     if result["practice"]["factor"] < 1:
