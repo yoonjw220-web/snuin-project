@@ -192,7 +192,7 @@ MODEL_FEATURES = {
 
 DEMO = {
     "otp_code": "123456",
-    "farmer_name": "김순자",
+    "farmer_name": "김철수",
     "mobile": "010-1234-5678",
     "field_name": "앞들 논",
     "location": "전북 김제시",
